@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bell, Home, LogOut, Send, User, Users } from "lucide-react";
+import { Bell, Home, ListOrdered, LogOut, Send, User, Users } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { NavLink } from "@/components/layout/nav-link";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
@@ -16,7 +16,8 @@ export default async function AccountLayout({ children }: { children: React.Reac
 
   const items = [
     { href: "/cuenta", label: t.account.overview, icon: Home, exact: true },
-    { href: "/cuenta/operaciones", label: t.account.operations, icon: Send },
+    { href: "/cuenta/enviar", label: t.account.newTransfer, icon: Send },
+    { href: "/cuenta/operaciones", label: t.account.operations, icon: ListOrdered },
     { href: "/cuenta/beneficiarios", label: t.account.beneficiaries, icon: Users },
     { href: "/cuenta/notificaciones", label: t.account.notifications, icon: Bell },
     { href: "/cuenta/perfil", label: t.account.profile, icon: User },

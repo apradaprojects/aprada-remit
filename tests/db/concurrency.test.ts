@@ -149,4 +149,29 @@ describe("concurrencia", () => {
       }
     });
   });
+  it("la misma clave de idempotencia enviada en paralelo crea una sola cotización", async () => {
+    const key = `par${Date.now()}abcdefghijkl`;
+    const quote = async () => {
+      const c = await pool.connect();
+      try {
+        await c.query("begin");
+        await c.query("set local role authenticated");
+        await c.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: ids.client, role: "authenticated" })]);
+        const r = await c.query("select id from public.create_quote('USD', 100, $1)", [key]);
+        await new Promise((res) => setTimeout(res, 100));
+        await c.query("commit");
+        return r.rows[0].id as string;
+      } catch (e) {
+        await c.query("rollback");
+        return `error: ${(e as Error).message}`;
+      } finally {
+        c.release();
+      }
+    };
+    const results = await Promise.all([quote(), quote(), quote()]);
+    expect(results.every((r) => !r.startsWith("error"))).toBe(true);
+    expect(new Set(results).size).toBe(1);
+    const { rows } = await pool.query("select count(*)::int c from public.quotes where user_id = $1 and idempotency_key = $2", [ids.client, key]);
+    expect(rows[0].c).toBe(1);
+  });
 });

@@ -92,6 +92,13 @@ export async function inRollback(pool: pg.Pool, fn: (db: pg.PoolClient) => Promi
 
 /** Datos financieros mínimos: comisión + tasa activa EUR. */
 export async function seedRate(db: pg.PoolClient, adminId: string, rate = "1000", currency = "EUR") {
+  // La BD local puede tener ya una tasa activa (p. ej. creada por la E2E): dentro de la
+  // transacción de la prueba se retira para respetar "una activa por moneda".
+  await db.query(
+    "update public.commercial_rates set status = 'superseded', deactivated_at = now() where source_currency = $1 and status = 'active'",
+    [currency],
+  );
+  await db.query("update public.fees set is_active = false where source_currency = $1 and is_active", [currency]);
   const fee = await db.query(
     `insert into public.fees (name, source_currency, fixed_amount, percent, is_active, created_by)
      values ('Test', $1, 5, 0, true, $2) returning id`,

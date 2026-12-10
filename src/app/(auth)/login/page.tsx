@@ -7,14 +7,20 @@ export const metadata: Metadata = { title: "Acceder" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { t } = await getDictionary();
-  const { next } = await searchParams;
+  const { next, reset } = await searchParams;
   return (
     <div className="w-full max-w-sm space-y-6">
       <div className="space-y-1.5 text-center">
         <h1 className="text-2xl font-semibold tracking-tight text-navy-950">{t.auth.loginTitle}</h1>
         <p className="text-sm text-muted-foreground">{t.auth.loginSubtitle}</p>
       </div>
+      {reset === "1" && (
+        <p className="rounded-lg border border-success/20 bg-success-soft px-4 py-3 text-sm text-success">Contraseña actualizada. Accede con la nueva.</p>
+      )}
       <LoginForm t={t.auth} next={typeof next === "string" ? next : ""} />
+      <p className="text-center text-sm">
+        <Link href="/recuperar" className="text-muted-foreground underline-offset-4 hover:underline">¿Has olvidado tu contraseña?</Link>
+      </p>
       <p className="text-center text-sm text-muted-foreground">
         {t.auth.noAccount}{" "}
         <Link href="/registro" className="font-medium text-navy-900 underline-offset-4 hover:underline">{t.nav.register}</Link>

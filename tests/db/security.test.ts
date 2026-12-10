@@ -49,10 +49,13 @@ describe("Row Level Security", () => {
       }
     }));
 
-  it("un cliente puede editar solo columnas permitidas de su perfil", () =>
+  it("el perfil solo se edita mediante RPC (sin UPDATE directo)", () =>
     inRollback(pool, async (db) => {
       const a = await createAuthUser(db);
-      await asUser(db, a.id, () => db.query("update public.user_profiles set city = 'Madrid' where user_id = auth.uid()"));
+      await expectError(
+        asUser(db, a.id, () => db.query("update public.user_profiles set city = 'Madrid' where user_id = auth.uid()")),
+        "permission denied",
+      );
       await expectError(
         asUser(db, a.id, () => db.query("update public.user_profiles set document_number_hash = 'x' where user_id = auth.uid()")),
         "permission denied",

@@ -27,6 +27,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Documentos KYC y comprobantes: hasta 10 MB + cabeceras multipart
+    proxyClientMaxBodySize: "11mb",
+  },
   // Tailwind CSS v4 vía el loader oficial de Turbopack
   turbopack: {
     rules: {

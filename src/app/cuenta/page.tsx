@@ -6,15 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { createClient } from "@/lib/supabase/server";
 import { format, getDictionary } from "@/lib/i18n";
 import { requireUser } from "@/modules/access/guards";
+import { KYC_TONE } from "@/modules/kyc/status";
 
-const KYC_TONE = {
-  not_started: "muted",
-  pending: "warning",
-  in_review: "warning",
-  approved: "success",
-  rejected: "destructive",
-  expired: "destructive",
-} as const;
 
 export default async function AccountHome() {
   const user = await requireUser();
@@ -38,9 +31,8 @@ export default async function AccountHome() {
           </h1>
           <p className="text-sm text-muted-foreground">{t.account.title}</p>
         </div>
-        <Button disabled title={t.account.comingSoon}>
-          <Send />
-          {t.account.newTransfer}
+        <Button asChild>
+          <Link href="/cuenta/enviar"><Send />{t.account.newTransfer}</Link>
         </Button>
       </div>
 
@@ -50,7 +42,11 @@ export default async function AccountHome() {
             <CardDescription className="flex items-center gap-2"><ShieldCheck className="size-4" />{t.account.verification}</CardDescription>
             <CardTitle><Badge variant={KYC_TONE[kyc]}>{t.account.kyc[kyc]}</Badge></CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">{t.account.comingSoon}</CardContent>
+          <CardContent>
+            <Link href="/cuenta/verificacion" className="inline-flex items-center gap-1 text-sm text-navy-800 hover:underline">
+              {kyc === "approved" ? t.account.verification : "Verificar identidad"} <ArrowRight className="size-3.5" />
+            </Link>
+          </CardContent>
         </Card>
         <Card>
           <CardHeader>

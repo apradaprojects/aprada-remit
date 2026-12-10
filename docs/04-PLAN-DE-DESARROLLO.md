@@ -5,7 +5,7 @@ Regla: no se avanza sobre una funcionalidad financiera crítica si la anterior n
 | Fase | Alcance | Criterio de salida |
 |---|---|---|
 | **1. Fundamentos** ✅ | Proyecto, diseño, BD completa con RLS, Auth, MFA, roles, estructura | Build, typecheck, lint, 47 pruebas automáticas y E2E en navegador en verde |
-| **2. Clientes** | Registro completo (dirección, documento cifrado, fecha de nacimiento), perfil editable, beneficiarios con versionado y doble confirmación, módulo de tasas APRADA (crear/activar/programar), calculadora con tasa real, **cotizaciones de 10 min** (RPC `create_quote`, cuenta atrás, expiración) | Pruebas de cálculo, expiración y doble aceptación |
+| **2. Clientes** ✅ | Registro completo (dirección, documento cifrado, fecha de nacimiento), perfil editable, beneficiarios con versionado y doble confirmación, módulo de tasas APRADA (crear/activar/programar), calculadora con tasa real, **cotizaciones de 10 min** (RPC `create_quote`, cuenta atrás, expiración) | 71 pruebas automáticas + E2E Fase 1 (26/26) y Fase 2 (41/41) en verde |
 | **3. Operaciones** | RPC `create_order_from_quote` (transaccional + idempotente), instrucciones de pago, subida de comprobantes (URL firmada, validación MIME real y hash), gestión manual de estados, notificaciones in-app, expiración de órdenes impagadas | Pruebas de duplicidad, estados y permisos |
 | **4. Back Office** | Dashboard completo con gráficos día/semana/mes, gestión de clientes, operaciones con filtros y acciones, beneficiarios, tesorería y conciliación, reservas, asientos contables automáticos, rentabilidad por operación | Flujo manual completo sin tocar la BD |
 | **5. Motor cambiario** | FX CONTROL con carga manual y adaptadores verificados, historial, informe diario 08:00 Europe/Madrid (PDF + email), Public Rate Sharing | Verificación de cada fuente y de su licencia |
@@ -14,7 +14,7 @@ Regla: no se avanza sobre una funcionalidad financiera crítica si la anterior n
 
 ## Necesidades externas (se pedirán cuando toque, nunca se inventan)
 
-- Fase 2: ninguna (todo local).
+- Fase 2: ninguna (todo local; los emails de recuperación se prueban con Mailpit local).
 - Fase 3: proveedor de correo transaccional (p. ej. Brevo/Resend) si se quieren emails.
 - Fase 5: credenciales de las fuentes FX que lo exijan (Bybit/Bitget P2P), confirmación de términos de Yadio.
 - Fase 7: proyecto Supabase de producción, hosting (p. ej. Vercel), dominio, proveedor KYC y entidad de pagos autorizada.

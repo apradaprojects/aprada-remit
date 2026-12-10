@@ -60,8 +60,14 @@ try {
   check("X-Frame-Options DENY", res.headers()["x-frame-options"] === "DENY");
   await page.getByText("Calcula tu envío").waitFor();
   await page.waitForTimeout(900);
-  const unavailable = await page.getByText("Cotizaciones no disponibles en este momento").isVisible();
-  check("Calculadora sin tasa activa muestra aviso (no inventa valores)", unavailable);
+  const { data: activeEur } = await sys.from("commercial_rates").select("rate").eq("source_currency", "EUR").eq("status", "active").maybeSingle();
+  if (activeEur) {
+    const body = await page.locator("body").innerText();
+    check("Calculadora usa la tasa activa del servidor", body.includes(new Intl.NumberFormat("es-ES", { maximumFractionDigits: 4 }).format(Number(activeEur.rate))));
+  } else {
+    const unavailable = await page.getByText("Cotizaciones no disponibles en este momento").isVisible();
+    check("Calculadora sin tasa activa muestra aviso (no inventa valores)", unavailable);
+  }
   await page.screenshot({ path: `${SHOTS}/01-landing-desktop.png`, fullPage: true });
 
   await page.getByRole("button", { name: "en", exact: true }).click();
@@ -104,7 +110,7 @@ try {
   check("Registro de cliente crea cuenta y entra al área privada", true);
   await page.screenshot({ path: `${SHOTS}/03-cuenta.png`, fullPage: true });
   await page.goto(BASE + "/cuenta/perfil");
-  check("Perfil muestra datos del registro", await page.getByText("+34600123456").isVisible());
+  check("Perfil muestra datos del registro", (await page.inputValue("#phone")) === "+34600123456");
   const adminAsClient = await page.goto(BASE + "/admin");
   check("Un cliente no puede entrar al Back Office", !page.url().includes("/admin") || page.url().includes("/cuenta"), page.url());
   void adminAsClient;
