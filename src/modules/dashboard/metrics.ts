@@ -29,17 +29,38 @@ export interface DashboardMetrics {
   vesAvailable: string;
   vesReserved: string;
   feeIncome: { EUR: string; USD: string };
+  fxMargin: { EUR: string; USD: string };
   openIncidents: number;
   activeRates: Array<{ currency: string; rate: string; activatedAt: string }>;
-  series: Array<{ day: string; operaciones: number }>;
+  series: SeriesPoint[];
 }
 
-export async function getDashboardMetrics(): Promise<DashboardMetrics> {
+export type Bucket = "day" | "week" | "month";
+export interface SeriesPoint {
+  day: string;
+  operaciones: number;
+  completadas: number;
+  volumenEUR: number;
+  volumenUSD: number;
+  EUR: { comision: number; margen: number };
+  USD: { comision: number; margen: number };
+}
+
+const PERIODS: Record<Bucket, number> = { day: 30, week: 12, month: 12 };
+
+function bucketLabel(iso: string, bucket: Bucket): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  if (bucket === "month") return d.toLocaleDateString("es-ES", { month: "short", year: "2-digit", timeZone: "UTC" });
+  const dm = d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", timeZone: "UTC" });
+  return bucket === "week" ? `sem. ${dm}` : dm;
+}
+
+export async function getDashboardMetrics(bucket: Bucket = "day"): Promise<DashboardMetrics> {
   const supabase = await createClient();
   const today = startOfTodayMadrid();
   const since = new Date(Date.now() - 29 * 86400000);
 
-  const [orders, balances, incidents, rates, commissions] = await Promise.all([
+  const [orders, balances, incidents, rates, commissions, series] = await Promise.all([
     supabase
       .from("remittance_orders")
       .select("status, source_currency, send_amount, receive_amount_ves, created_at")
@@ -47,7 +68,8 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     supabase.from("bank_account_balances").select("currency, available, reserved, is_active"),
     supabase.from("incidents").select("id", { count: "exact", head: true }).in("status", ["open", "investigating"]),
     supabase.from("commercial_rates").select("source_currency, rate, activated_at").eq("status", "active"),
-    supabase.from("commissions").select("currency, fee_amount"),
+    supabase.from("commissions").select("currency, fee_amount, fx_margin_amount"),
+    supabase.rpc("admin_dashboard_series", { p_bucket: bucket, p_periods: PERIODS[bucket] }),
   ]);
 
   const rows = orders.data ?? [];
@@ -57,18 +79,19 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
   const notCancelled = (r: (typeof rows)[number]) => !["cancelled", "payment_expired", "refunded"].includes(r.status);
 
   const ves = (balances.data ?? []).filter((b) => b.currency === "VES" && b.is_active);
-  const fee = (c: string) =>
-    (commissions.data ?? []).filter((x) => x.currency === c).reduce((a, x) => a.plus(x.fee_amount), new Decimal(0)).toFixed(2);
+  const fee = (c: string, k: "fee_amount" | "fx_margin_amount" = "fee_amount") =>
+    (commissions.data ?? []).filter((x) => x.currency === c).reduce((a, x) => a.plus(x[k]), new Decimal(0)).toFixed(2);
 
-  const days: Record<string, number> = {};
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date(Date.now() - i * 86400000).toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", timeZone: "Europe/Madrid" });
-    days[d] = 0;
-  }
-  for (const r of rows) {
-    const d = new Date(r.created_at).toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", timeZone: "Europe/Madrid" });
-    if (d in days) days[d] += 1;
-  }
+  type Row = { bucket: string; orders: number; completed: number; volume_eur: string; volume_usd: string; fee_eur: string; fee_usd: string; margin_eur: string; margin_usd: string };
+  const points: SeriesPoint[] = ((series.data ?? []) as Row[]).map((r) => ({
+    day: bucketLabel(r.bucket, bucket),
+    operaciones: r.orders,
+    completadas: r.completed,
+    volumenEUR: Number(r.volume_eur),
+    volumenUSD: Number(r.volume_usd),
+    EUR: { comision: Number(r.fee_eur), margen: Number(r.margin_eur) },
+    USD: { comision: Number(r.fee_usd), margen: Number(r.margin_usd) },
+  }));
 
   return {
     todayCount: rows.filter(isToday).length,
@@ -87,8 +110,9 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     vesAvailable: ves.reduce((a, b) => a.plus(b.available ?? 0), new Decimal(0)).toFixed(2),
     vesReserved: ves.reduce((a, b) => a.plus(b.reserved ?? 0), new Decimal(0)).toFixed(2),
     feeIncome: { EUR: fee("EUR"), USD: fee("USD") },
+    fxMargin: { EUR: fee("EUR", "fx_margin_amount"), USD: fee("USD", "fx_margin_amount") },
     openIncidents: incidents.count ?? 0,
     activeRates: (rates.data ?? []).map((r) => ({ currency: r.source_currency, rate: String(r.rate), activatedAt: r.activated_at })),
-    series: Object.entries(days).map(([day, operaciones]) => ({ day, operaciones })),
+    series: points,
   };
 }

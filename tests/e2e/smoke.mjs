@@ -153,7 +153,7 @@ try {
     ["/admin/equipo", "Matriz de permisos", "06-admin-equipo"],
     ["/admin/fx", "FX CONTROL", "07-admin-fx"],
     ["/admin/auditoria", "Registro de auditoría", "08-admin-auditoria"],
-    ["/admin/tesoreria", "Treasury", "09-admin-tesoreria"],
+    ["/admin/tesoreria", "Disponible VES", "09-admin-tesoreria"],
   ]) {
     await page.goto(BASE + path);
     await page.getByText(text).first().waitFor();
@@ -187,7 +187,7 @@ try {
   await sys.from("staff_role_assignments").update({ revoked_at: new Date().toISOString() }).eq("user_id", c.id).is("revoked_at", null);
   await sys.from("users").update({ account_type: "client" }).eq("id", c.id);
 } catch (e) {
-  check("Ejecución sin excepciones", false, e.message.split("\n")[0]);
+  check("Ejecución sin excepciones", false, e.message.split("\n")[0] + " @ " + (e.stack.split("\n").find((l) => l.includes("smoke.mjs")) ?? "").trim());
 } finally {
   await browser.close();
 }

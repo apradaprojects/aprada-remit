@@ -8,15 +8,19 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatMoney, formatRate } from "@/lib/money";
 import { requireStaff } from "@/modules/access/guards";
-import { getDashboardMetrics } from "@/modules/dashboard/metrics";
+import { getDashboardMetrics, type Bucket } from "@/modules/dashboard/metrics";
+import { IncomeChart } from "@/components/admin/income-chart";
+import Link from "next/link";
 
 export const metadata = { title: "Dashboard" };
 
 export default async function AdminDashboard({ searchParams }: PageProps<"/admin">) {
   const access = await requireStaff();
-  const { denied } = await searchParams;
+  const { denied, vista } = await searchParams;
+  const bucket: Bucket = vista === "semana" ? "week" : vista === "mes" ? "month" : "day";
   const canDashboard = access.permissions.includes("dashboard.read");
-  const m = canDashboard ? await getDashboardMetrics() : null;
+  const m = canDashboard ? await getDashboardMetrics(bucket) : null;
+  const VIEWS = [["dia", "day", "Días (30)"], ["semana", "week", "Semanas (12)"], ["mes", "month", "Meses (12)"]] as const;
 
   return (
     <>
@@ -52,19 +56,46 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
             <KpiCard label="Liquidez VES disponible" value={formatMoney(m.vesAvailable, "VES")} icon={Landmark} tone="success" />
             <KpiCard label="VES comprometidos (reservas)" value={formatMoney(m.vesReserved, "VES")} icon={Lock} />
             <KpiCard
-              label="Ingresos por comisión"
-              value={`${formatMoney(m.feeIncome.EUR, "EUR")} · ${formatMoney(m.feeIncome.USD, "USD")}`}
+              label="Comisión + margen (acumulado)"
+              value={`${formatMoney(Number(m.feeIncome.EUR) + Number(m.fxMargin.EUR), "EUR")} · ${formatMoney(Number(m.feeIncome.USD) + Number(m.fxMargin.USD), "USD")}`}
               icon={Percent}
-              hint="Margen y beneficio neto detallados en Contabilidad (Fase 4)."
+              hint="Detalle por operación en Contabilidad."
             />
             <KpiCard label="Incidencias abiertas" value={String(m.openIncidents)} icon={AlertTriangle} tone={m.openIncidents ? "danger" : "default"} />
           </div>
 
+          <div className="flex flex-wrap items-center gap-2" data-testid="dashboard-views">
+            {VIEWS.map(([slug, b, label]) => (
+              <Link
+                key={slug}
+                href={`/admin?vista=${slug}`}
+                className={`rounded-full border px-3 py-1 text-sm ${bucket === b ? "border-navy-900 bg-navy-900 text-white" : "bg-white hover:border-navy-300"}`}
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Ingresos EUR por periodo</CardTitle>
+                <CardDescription>Comisión y margen cambiario reconocidos al pagar en Venezuela.</CardDescription>
+              </CardHeader>
+              <CardContent><IncomeChart data={m.series.map((p) => ({ day: p.day, ...p.EUR }))} currency="EUR" /></CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Ingresos USD por periodo</CardTitle>
+                <CardDescription>Mismo criterio de reconocimiento.</CardDescription>
+              </CardHeader>
+              <CardContent><IncomeChart data={m.series.map((p) => ({ day: p.day, ...p.USD }))} currency="USD" /></CardContent>
+            </Card>
+          </div>
           <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Operaciones · últimos 30 días</CardTitle>
-                <CardDescription>Vistas semanal y mensual de volumen en la Fase 4.</CardDescription>
+                <CardTitle className="text-base">Operaciones creadas por periodo</CardTitle>
+                <CardDescription>Excluye canceladas, vencidas y reembolsadas.</CardDescription>
               </CardHeader>
               <CardContent><ActivityChart data={m.series} /></CardContent>
             </Card>

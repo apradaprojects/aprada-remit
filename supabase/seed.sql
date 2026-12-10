@@ -152,3 +152,10 @@ select * from (values
    '{"account_number": "000000000 (DEMO)", "routing_number": "000000000 (DEMO)", "notice": "Cuenta de demostración: no realices transferencias reales."}'::jsonb)
 ) as v(name, bank_name, country, currency, purpose, holder_name, account_masked, show, details)
 where not exists (select 1 from public.bank_accounts b where b.name = v.name);
+
+-- Cuenta de pagos en VES de DEMOSTRACIÓN con saldo inicial ficticio (para aprobar pagos en la demo).
+-- El saldo inicial genera su asiento de apertura (D 1010.VES / H 3000.VES).
+insert into public.bank_accounts (name, bank_name, country, currency, purpose, holder_name, account_masked, opening_balance)
+select 'Pagos VES (DEMO)', 'Banco de Venezuela (DEMO)', 'VE', 'VES', 'payout', 'APRADA (DEMO)', '0102 •••• 0000', 5000000
+where not exists (select 1 from public.bank_accounts where name = 'Pagos VES (DEMO)');
+select app.post_opening_balance(id) from public.bank_accounts where name = 'Pagos VES (DEMO)';

@@ -13,7 +13,7 @@ export async function staff(db: pg.PoolClient, role = "finance_admin") {
 }
 
 /** Comisión + tasa en borrador creadas y activadas por un administrador con MFA */
-export async function activeRate(db: pg.PoolClient, adminId: string, rate = "1000", currency = "EUR") {
+export async function activeRate(db: pg.PoolClient, adminId: string, rate = "1000", currency = "EUR", reference: string | null = null) {
   return asUser(
     db,
     adminId,
@@ -22,10 +22,11 @@ export async function activeRate(db: pg.PoolClient, adminId: string, rate = "100
         "select public.admin_create_fee('Estándar', $1, 2, 1.5, 3, 50, 20, 3000) id",
         [currency],
       );
-      const r = await db.query("select public.admin_create_rate($1, $2, null, null, null, $3, 'test') id", [
+      const r = await db.query("select public.admin_create_rate($1, $2, $4, null, null, $3, 'test') id", [
         currency,
         rate,
         fee.rows[0].id,
+        reference,
       ]);
       await db.query("select public.admin_activate_rate($1, true)", [r.rows[0].id]);
       return { feeId: fee.rows[0].id as string, rateId: r.rows[0].id as string };

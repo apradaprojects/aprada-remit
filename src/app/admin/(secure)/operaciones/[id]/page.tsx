@@ -6,7 +6,8 @@ import { OrderTimeline } from "@/components/orders/timeline";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
-import { formatMoney, formatRate } from "@/lib/money";
+import { formatMoney, formatRate, type CurrencyCode } from "@/lib/money";
+import { MOVEMENT_LABELS } from "@/modules/treasury/labels";
 import { formatMadrid, serverNowMs, toMadridLocalInput } from "@/lib/time";
 import { requireStaff } from "@/modules/access/guards";
 import { can } from "@/modules/access/permissions";
@@ -18,6 +19,7 @@ import { RevealPayoutDetails } from "./reveal-details";
 
 export const metadata = { title: "Operación" };
 
+const RESERVATION_LABEL: Record<string, string> = { active: "Reservado", consumed: "Pagado", released: "Liberado" };
 const PROOF_LABEL = { uploaded: "Pendiente", accepted: "Aceptado", rejected: "Rechazado" } as const;
 
 export default async function AdminOrderPage({ params }: { params: Promise<{ id: string }> }) {
@@ -45,6 +47,20 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
     return a.account_type === "client" ? `Cliente (${a.email})` : a.email;
   };
   const client = actors?.find((x) => x.id === o.user_id);
+  const [{ data: movements }, { data: reservation }, { data: profit }, { data: incidents }] = await Promise.all([
+    can(access, "treasury.read")
+      ? supabase.from("treasury_movements").select("id, kind, direction, amount, currency, occurred_at").eq("order_id", o.id).order("occurred_at")
+      : Promise.resolve({ data: null }),
+    can(access, "treasury.read")
+      ? supabase.from("liquidity_reservations").select("status, amount, bank_account_id").eq("order_id", o.id).order("created_at", { ascending: false }).limit(1).maybeSingle()
+      : Promise.resolve({ data: null }),
+    can(access, "ledger.read")
+      ? supabase.from("order_profitability").select("fee_amount, fx_margin_amount, bank_costs, net_profit").eq("order_id", o.id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    can(access, "incidents.read")
+      ? supabase.from("incidents").select("id, reference, title, status").eq("order_id", o.id)
+      : Promise.resolve({ data: null }),
+  ]);
 
   const status = o.status as OrderStatus;
   const badge = statusBadge(status);
@@ -158,6 +174,42 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               </dl>
             </CardContent>
           </Card>
+          {(movements || profit) && (
+            <Card data-testid="order-finance">
+              <CardHeader><CardTitle className="text-base">Tesorería y resultado</CardTitle></CardHeader>
+              <CardContent className="space-y-2 text-sm">
+                {reservation && (
+                  <p>Reserva VES: <span className="tabular">{formatMoney(reservation.amount, "VES")}</span> · <Badge variant={reservation.status === "active" ? "warning" : reservation.status === "consumed" ? "success" : "muted"}>{RESERVATION_LABEL[reservation.status] ?? reservation.status}</Badge></p>
+                )}
+                {(movements ?? []).map((m) => (
+                  <p key={m.id} className="flex justify-between gap-2 text-xs">
+                    <span>{MOVEMENT_LABELS[m.kind] ?? m.kind}</span>
+                    <span className="tabular">{m.direction === "in" ? "+" : "−"}{formatMoney(m.amount, m.currency as CurrencyCode)}</span>
+                  </p>
+                ))}
+                {(movements ?? []).length === 0 && !reservation && <p className="text-xs text-muted-foreground">Sin movimientos todavía (se generan al confirmar fondos).</p>}
+                {profit && (
+                  <dl className="space-y-1 border-t pt-2">
+                    <Row k="Comisión" v={formatMoney(profit.fee_amount, cur)} />
+                    <Row k="Margen cambiario" v={formatMoney(profit.fx_margin_amount, cur)} />
+                    <Row k="Gastos bancarios" v={formatMoney(profit.bank_costs, cur)} />
+                    <Row k="Beneficio" v={formatMoney(profit.net_profit, cur)} />
+                  </dl>
+                )}
+              </CardContent>
+            </Card>
+          )}
+          {incidents && (
+            <Card>
+              <CardHeader><CardTitle className="text-base">Incidencias</CardTitle></CardHeader>
+              <CardContent className="space-y-1 text-sm">
+                {incidents.map((i) => (
+                  <p key={i.id}><Link href={`/admin/incidencias/${i.id}`} className="hover:underline">{i.title}</Link> <span className="text-xs text-muted-foreground">({i.status})</span></p>
+                ))}
+                {can(access, "incidents.manage") && <Link href={`/admin/incidencias?orden=${o.reference}`} className="text-navy-800 hover:underline">Abrir incidencia</Link>}
+              </CardContent>
+            </Card>
+          )}
           <Card>
             <CardHeader><CardTitle className="text-base">Cliente</CardTitle></CardHeader>
             <CardContent className="space-y-1 text-sm">
