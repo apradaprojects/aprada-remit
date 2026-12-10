@@ -86,9 +86,11 @@ if (act.length === 0) {
   }, "aal2");
 }
 
-const png = await sharp({ create: { width: 320, height: 200, channels: 3, background: "#1e3a5f" } }).png().toBuffer();
-const png2 = await sharp({ create: { width: 320, height: 200, channels: 3, background: "#2d6a4f" } }).png().toBuffer();
-const jpg = await sharp({ create: { width: 320, height: 200, channels: 3, background: "#c8a24a" } }).jpeg().toBuffer();
+// Imágenes únicas por ejecución (la huella SHA-256 de un comprobante no puede repetirse entre órdenes)
+const rnd = () => ({ r: randomBytes(1)[0], g: randomBytes(1)[0], b: randomBytes(1)[0] });
+const png = await sharp({ create: { width: 320, height: 200, channels: 3, background: rnd() } }).png().toBuffer();
+const png2 = await sharp({ create: { width: 320, height: 201, channels: 3, background: rnd() } }).png().toBuffer();
+const jpg = await sharp({ create: { width: 320, height: 202, channels: 3, background: rnd() } }).jpeg().toBuffer();
 
 const browser = await chromium.launch({ executablePath: CHROME, args: ["--no-sandbox"] });
 const consoleErrors = [];
