@@ -101,3 +101,47 @@ export function canTransition(from: OrderStatus, to: OrderStatus): boolean {
 export function nextStatuses(from: OrderStatus): OrderStatus[] {
   return ORDER_TRANSITIONS.filter(([f]) => f === from).map(([, t]) => t);
 }
+
+/** Variante de Badge para cada tono */
+export const TONE_BADGE = {
+  neutral: "muted",
+  info: "secondary",
+  success: "success",
+  warning: "warning",
+  danger: "destructive",
+} as const;
+
+export function statusBadge(status: string) {
+  const s = ORDER_STATUS_LABELS[status as OrderStatus] ?? { es: status, en: status, tone: "neutral" as const };
+  return { label: s.es, variant: TONE_BADGE[s.tone] };
+}
+
+/** Estados en los que la operación sigue viva (no terminal) */
+export const OPEN_STATUSES: OrderStatus[] = [
+  "quote_accepted", "pending_payment", "proof_uploaded", "payment_under_review", "payment_not_found",
+  "funds_confirmed", "pending_payout", "payout_sent", "beneficiary_paid", "under_review", "refund_pending",
+];
+
+/** Estados que requieren motivo al llegar a ellos (espejo de admin_transition_order) */
+export const REASON_REQUIRED: OrderStatus[] = ["cancelled", "under_review", "payment_rejected", "payment_not_found", "refund_pending"];
+
+/** Permiso necesario para llevar una orden a cada estado (espejo de app.order_status_permission) */
+export function statusPermission(to: OrderStatus): "orders.approve_payout" | "orders.manage" {
+  return ["pending_payout", "payout_sent", "beneficiary_paid", "refunded"].includes(to) ? "orders.approve_payout" : "orders.manage";
+}
+
+/** Texto del botón del Back Office para cada destino */
+export const ACTION_LABELS: Partial<Record<OrderStatus, string>> = {
+  payment_under_review: "Pasar a comprobación",
+  funds_confirmed: "Confirmar fondos recibidos",
+  payment_not_found: "Pago no localizado",
+  payment_rejected: "Rechazar pago",
+  pending_payout: "Aprobar pago en Venezuela",
+  beneficiary_paid: "Confirmar beneficiario pagado",
+  completed: "Completar operación",
+  under_review: "Poner en revisión",
+  refund_pending: "Iniciar reembolso",
+  refunded: "Marcar reembolsada",
+  cancelled: "Cancelar operación",
+  proof_uploaded: "Volver a comprobante adjuntado",
+};

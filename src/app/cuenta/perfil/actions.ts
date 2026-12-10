@@ -70,7 +70,7 @@ export async function updateIdentityAction(_: ActionState, formData: FormData): 
   const d = parsed.data;
   const sealed = sealIdentifier(d.documentNumber);
   const supabase = await createClient();
-  const { error } = await supabase.rpc("update_my_identity_document", {
+  const { data: applied, error } = await supabase.rpc("update_my_identity_document", {
     p_document_type: d.documentType,
     p_document_country: d.documentCountry,
     p_document_number_enc: sealed.enc,
@@ -79,6 +79,8 @@ export async function updateIdentityAction(_: ActionState, formData: FormData): 
     p_date_of_birth: d.dateOfBirth,
   });
   if (error) return { error: rpcErrorMessage(error), values };
+  // false = documento ya vinculado a otra cuenta (la BD lo deja auditado)
+  if (applied === false) return { error: "No se pudo registrar el documento. Contacta con soporte.", values };
   revalidatePath("/cuenta", "layout");
   return { ok: "Datos de identidad guardados." };
 }

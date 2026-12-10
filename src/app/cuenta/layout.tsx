@@ -6,13 +6,21 @@ import { NavLink } from "@/components/layout/nav-link";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { Button } from "@/components/ui/button";
 import { getDictionary } from "@/lib/i18n";
+import { createClient } from "@/lib/supabase/server";
 import { getAccess, requireUser } from "@/modules/access/guards";
 
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
-  await requireUser("/cuenta");
+  const user = await requireUser("/cuenta");
   const access = await getAccess();
   if (access?.isStaff) redirect("/admin"); // el personal no opera como cliente con la misma cuenta
   const { locale, t } = await getDictionary();
+  const supabase = await createClient();
+  const { count: unread } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("channel", "in_app")
+    .is("read_at", null);
 
   const items = [
     { href: "/cuenta", label: t.account.overview, icon: Home, exact: true },
@@ -46,6 +54,11 @@ export default async function AccountLayout({ children }: { children: React.Reac
             >
               <Icon className="size-4" />
               {label}
+              {href === "/cuenta/notificaciones" && (unread ?? 0) > 0 && (
+                <span className="rounded-full bg-navy-900 px-1.5 text-[11px] font-semibold text-white tabular" data-testid="unread-count">
+                  {unread}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>

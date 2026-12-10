@@ -1,5 +1,5 @@
 import "server-only";
-import { encryptField, hashIdentifier, last4, normalizeIdentifier } from "@/lib/crypto";
+import { decryptField, encryptField, hashIdentifier, last4, normalizeIdentifier } from "@/lib/crypto";
 import { serverEnv } from "@/lib/server-env";
 
 export interface SealedIdentifier {
@@ -20,4 +20,10 @@ export function sealIdentifier(value: string): SealedIdentifier {
     hash: hashIdentifier(normalized, env.FIELD_HASH_KEY),
     last4: last4(normalized),
   };
+}
+
+/** Descifra un identificador para mostrarlo al personal autorizado (acceso auditado en BD). */
+export function openIdentifier(enc: string | null | undefined): string | null {
+  if (!enc) return null;
+  return decryptField(enc, serverEnv().FIELD_ENCRYPTION_KEY);
 }

@@ -8,7 +8,7 @@ export default async function Page() {
     <ModulePlaceholder
       title="Incidencias"
       description="Seguimiento de incidencias por operación, severidad y responsable."
-      phase={3}
+      phase={4}
       ready={["Severidad, categoría y estado", "Resolución obligatoria para cerrar", "Auditoría de cada cambio"]}
     />
   );

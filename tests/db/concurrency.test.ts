@@ -149,6 +149,73 @@ describe("concurrencia", () => {
       }
     });
   });
+  it("create_order_from_quote en paralelo (doble clic real): una sola orden, misma respuesta", async () => {
+    // Cliente propio (los de setup ya tienen órdenes abiertas hasta el límite)
+    const sc = await pool.connect();
+    let me: { id: string };
+    let ben: { beneficiaryId: string; accountId: string };
+    try {
+      await sc.query("begin");
+      me = await createAuthUser(sc);
+      ben = await seedBeneficiary(sc, me.id);
+      await sc.query("update public.users set kyc_status = 'approved' where id = $1", [me.id]);
+      await sc.query("commit");
+    } finally {
+      sc.release();
+    }
+    const { rows } = await pool.query(
+      `insert into public.quotes (user_id, commercial_rate_id, fee_id, source_currency, send_amount, fee_amount, net_amount,
+         rate_applied, margin_percent, receive_amount_ves, expires_at)
+       values ($1, $2, $3, 'USD', 100, 5, 95, 1000, 3, 95000, now() + interval '10 minutes') returning id`,
+      [me.id, ids.rate.rateId, ids.rate.feeId],
+    );
+    const quoteId = rows[0].id as string;
+    const accept = async () => {
+      const c = await pool.connect();
+      try {
+        await c.query("begin");
+        await c.query("set local role authenticated");
+        await c.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: me.id, role: "authenticated" })]);
+        const r = await c.query("select public.create_order_from_quote($1, $2) id", [quoteId, ben.beneficiaryId]);
+        await new Promise((res) => setTimeout(res, 100));
+        await c.query("commit");
+        return r.rows[0].id as string;
+      } catch (e) {
+        await c.query("rollback");
+        return `error: ${(e as Error).message}`;
+      } finally {
+        c.release();
+      }
+    };
+    const results = await Promise.all([accept(), accept(), accept()]);
+    expect(results.every((r) => !r.startsWith("error")), results.join(" | ")).toBe(true);
+    expect(new Set(results).size).toBe(1);
+    const { rows: n } = await pool.query("select count(*)::int c from public.remittance_orders where quote_id = $1", [quoteId]);
+    expect(n[0].c).toBe(1);
+    cleanup.push(async () => {
+      const c = await pool.connect();
+      try {
+        await c.query("begin");
+        await c.query("set local session_replication_role = replica");
+        await c.query("delete from public.notifications where order_id = $1", [results[0]]);
+        await c.query("delete from public.order_status_history where order_id = $1", [results[0]]);
+        await c.query("delete from public.remittance_orders where id = $1", [results[0]]);
+        await c.query("delete from public.quotes where id = $1", [quoteId]);
+        await c.query("delete from public.beneficiary_accounts where beneficiary_id = $1", [ben.beneficiaryId]);
+        await c.query("delete from public.beneficiaries where id = $1", [ben.beneficiaryId]);
+        await c.query(
+          "delete from public.audit_logs where entity_id = any($1) or new_data->>'user_id' = $2",
+          [[results[0], quoteId, ben.beneficiaryId, ben.accountId, me.id], me.id],
+        );
+        await c.query("delete from public.user_profiles where user_id = $1", [me.id]);
+        await c.query("delete from public.users where id = $1", [me.id]);
+        await c.query("delete from auth.users where id = $1", [me.id]);
+        await c.query("commit");
+      } finally {
+        c.release();
+      }
+    });
+  });
   it("la misma clave de idempotencia enviada en paralelo crea una sola cotización", async () => {
     const key = `par${Date.now()}abcdefghijkl`;
     const quote = async () => {

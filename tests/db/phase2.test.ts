@@ -1,53 +1,10 @@
-import { randomBytes, randomUUID } from "node:crypto";
-import type pg from "pg";
+import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
-import { asUser, createAuthUser, expectError, inRollback, makeStaff, newPool } from "./helpers";
+import { asUser, createAuthUser, expectError, inRollback, newPool } from "./helpers";
+import { ENC, HASH, KEY, activeRate, createBen, staff } from "./fixtures";
 
 const pool = newPool();
 afterAll(() => pool.end());
-
-const ENC = () => `v1.${randomBytes(6).toString("base64")}.${randomBytes(6).toString("base64")}.${randomBytes(6).toString("base64")}`;
-const HASH = () => randomBytes(32).toString("hex");
-const KEY = () => randomUUID().replaceAll("-", "");
-
-async function staff(db: pg.PoolClient, role = "finance_admin") {
-  const s = await createAuthUser(db);
-  await makeStaff(db, s.id, role);
-  return s.id;
-}
-
-/** Comisión + tasa en borrador creadas y activadas por un administrador con MFA */
-async function activeRate(db: pg.PoolClient, adminId: string, rate = "1000", currency = "EUR") {
-  return asUser(
-    db,
-    adminId,
-    async () => {
-      const fee = await db.query(
-        "select public.admin_create_fee('Estándar', $1, 2, 1.5, 3, 50, 20, 3000) id",
-        [currency],
-      );
-      const r = await db.query("select public.admin_create_rate($1, $2, null, null, null, $3, 'test') id", [
-        currency,
-        rate,
-        fee.rows[0].id,
-      ]);
-      await db.query("select public.admin_activate_rate($1, true)", [r.rows[0].id]);
-      return { feeId: fee.rows[0].id as string, rateId: r.rows[0].id as string };
-    },
-    { aal: "aal2" },
-  );
-}
-
-async function createBen(db: pg.PoolClient, userId: string, accountHash = HASH()) {
-  return asUser(db, userId, async () => {
-    const r = await db.query(
-      `select public.create_beneficiary('María', 'Pérez', 'Mamá', 'V', $1, $2, '5678',
-         'bank_transfer', '0134', 'corriente', $3, $4, '1234', null) id`,
-      [ENC(), HASH(), ENC(), accountHash],
-    );
-    return r.rows[0].id as string;
-  });
-}
 
 describe("Perfil y verificación de identidad", () => {
   it("el cliente actualiza su perfil por RPC y el nombre se bloquea tras enviar la verificación", () =>
@@ -90,12 +47,15 @@ describe("Perfil y verificación de identidad", () => {
       await asUser(db, a.id, () =>
         db.query("select public.update_my_identity_document('passport', 'ES', $1, $2, '1234', '1990-01-01')", [ENC(), hash]),
       );
-      await expectError(
-        asUser(db, b.id, () =>
-          db.query("select public.update_my_identity_document('passport', 'ES', $1, $2, '1234', '1990-01-01')", [ENC(), hash]),
-        ),
-        "Contacta con soporte",
+      // Documento de otra cuenta: no se aplica (false) y queda auditado
+      const dup = await asUser(db, b.id, () =>
+        db.query("select public.update_my_identity_document('passport', 'ES', $1, $2, '1234', '1990-01-01') ok", [ENC(), hash]),
       );
+      expect(dup.rows[0].ok).toBe(false);
+      const audit = await db.query("select count(*)::int n from public.audit_logs where action = 'kyc.duplicate_document' and entity_id = $1", [b.id]);
+      expect(audit.rows[0].n).toBe(1);
+      const prof = await db.query("select document_number_hash from public.user_profiles where user_id = $1", [b.id]);
+      expect(prof.rows[0].document_number_hash).not.toBe(hash);
     }));
 
   it("verificación: requiere perfil completo y ficheros propios existentes; revisión con permiso + MFA", () =>
