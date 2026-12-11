@@ -19,7 +19,7 @@ type Preview =
       feeAmount: string;
       netAmount: string;
       rate: string;
-      receiveAmountVes: string;
+      receiveAmount: string;
       validitySeconds: number;
       limits: { min: string; max: string };
     };
@@ -118,7 +118,7 @@ export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale:
         <div className="rounded-lg bg-navy-900 p-3 text-white">
           <p className="text-xs text-white/60">{t.theyReceive}</p>
           <p className="tabular mt-1 text-3xl font-semibold tracking-tight" aria-live="polite">
-            {ok ? fmt(ok.receiveAmountVes, "VES") : "—"}
+            {ok ? fmt(ok.receiveAmount, "VES") : "—"}
           </p>
         </div>
 

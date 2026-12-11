@@ -8,13 +8,13 @@ describe("computeQuote", () => {
     const q = computeQuote("100", "1000", fee);
     expect(q.feeAmount.toFixed(2)).toBe("5.00");
     expect(q.netAmount.toFixed(2)).toBe("95.00");
-    expect(q.receiveAmountVes.toFixed(2)).toBe("95000.00");
+    expect(q.receiveAmount.toFixed(2)).toBe("95000.00");
   });
 
   it("no pierde precisión con decimales (0.1 + 0.2)", () => {
     const q = computeQuote("10.30", "36.12345678", { ...fee, fixedAmount: "0.10" });
     expect(q.netAmount.toFixed(2)).toBe("10.20");
-    expect(q.receiveAmountVes.toFixed(2)).toBe("368.46"); // 10.20 × 36.12345678 = 368.4592… → 368.46
+    expect(q.receiveAmount.toFixed(2)).toBe("368.46"); // 10.20 × 36.12345678 = 368.4592… → 368.46
   });
 
   it("redondea igual que PostgreSQL round(numeric, 2) (half up)", () => {

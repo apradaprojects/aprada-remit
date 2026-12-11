@@ -50,7 +50,7 @@ describe("cotizaciones", () => {
       await expectError(
         db.query(
           `insert into public.quotes (user_id, commercial_rate_id, fee_id, source_currency, send_amount, fee_amount, net_amount,
-             rate_applied, margin_percent, receive_amount_ves, expires_at)
+             rate_applied, margin_percent, receive_amount, expires_at)
            values ($1, $2, $3, 'EUR', 100, 5, 95, 1000, 3, 99999, now() + interval '10 minutes')`,
           [client.id, rate.rateId, rate.feeId],
         ),
@@ -70,7 +70,7 @@ describe("tasas comerciales", () => {
            values ('EUR', 1100, $1, 'active', now(), $2)`,
           [r.feeId, admin.id],
         ),
-        "commercial_rates_one_active_per_currency",
+        "commercial_rates_one_active_per_pair",
       );
       await expectError(db.query("update public.commercial_rates set rate = 1 where id = $1", [r.rateId]), "no puede modificarse");
       await db.query("update public.commercial_rates set status = 'inactive', deactivated_at = now() where id = $1", [r.rateId]);

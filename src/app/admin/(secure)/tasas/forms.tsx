@@ -72,7 +72,7 @@ export function RateForm({ fees, sources, canCreate }: { fees: FeeOption[]; sour
     if (!effective || !fee) return { amt, text: "—" };
     try {
       const q = computeQuote(amt, effective, fee);
-      return { amt, text: `${formatMoney(q.feeAmount, currency)} comisión → ${formatMoney(q.receiveAmountVes, "VES")}` };
+      return { amt, text: `${formatMoney(q.feeAmount, currency)} comisión → ${formatMoney(q.receiveAmount, "VES")}` };
     } catch {
       return { amt, text: "Fuera de límites" };
     }

@@ -49,7 +49,7 @@ describe("Aceptar cotización → orden", () => {
       const o = (await db.query("select * from public.remittance_orders where id = $1", [orderId])).rows[0];
       const q = (await db.query("select * from public.quotes where id = $1", [s.quoteId])).rows[0];
       expect(o.status).toBe("pending_payment");
-      expect([o.send_amount, o.fee_amount, o.rate_applied, o.receive_amount_ves]).toEqual([q.send_amount, q.fee_amount, q.rate_applied, q.receive_amount_ves]);
+      expect([o.send_amount, o.fee_amount, o.rate_applied, o.receive_amount]).toEqual([q.send_amount, q.fee_amount, q.rate_applied, q.receive_amount]);
       expect(q.status).toBe("accepted");
       expect(o.payment_instructions).toMatchObject({ concept: o.reference, currency: "EUR", amount: 100 });
       expect(o.payment_instructions.details.iban).toBeTruthy();

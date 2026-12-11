@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
         feeAmount: q.feeAmount.toFixed(2),
         netAmount: q.netAmount.toFixed(2),
         rate: q.rateApplied.toString(),
-        receiveAmountVes: q.receiveAmountVes.toFixed(2),
+        receiveAmount: q.receiveAmount.toFixed(2),
         validitySeconds,
         limits,
         computedAt: new Date().toISOString(),

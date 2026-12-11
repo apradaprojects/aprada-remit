@@ -33,7 +33,7 @@ export default async function QuotePage({
   const [{ data: q }, { data: serverTime }, { data: me }, { data: myBens }, { data: order }] = await Promise.all([
     supabase
       .from("quotes")
-      .select("id, reference, source_currency, send_amount, fee_amount, net_amount, rate_applied, receive_amount_ves, status, created_at, expires_at")
+      .select("id, reference, source_currency, send_amount, fee_amount, net_amount, rate_applied, receive_amount, status, created_at, expires_at")
       .eq("id", id)
       .maybeSingle(),
     supabase.rpc("server_time"),
@@ -79,7 +79,7 @@ export default async function QuotePage({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <CardDescription>Cotización {q.reference}</CardDescription>
-              <CardTitle className="mt-1 text-3xl tabular">{formatMoney(q.receive_amount_ves, "VES")}</CardTitle>
+              <CardTitle className="mt-1 text-3xl tabular">{formatMoney(q.receive_amount, "VES")}</CardTitle>
               <p className="mt-1 text-sm text-muted-foreground">recibe tu beneficiario en Venezuela</p>
             </div>
             {status === "issued" ? (

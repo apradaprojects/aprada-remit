@@ -120,7 +120,7 @@ export async function seedQuote(
 ) {
   const q = await db.query(
     `insert into public.quotes (user_id, commercial_rate_id, fee_id, source_currency, send_amount, fee_amount,
-        net_amount, rate_applied, margin_percent, receive_amount_ves, created_at, expires_at)
+        net_amount, rate_applied, margin_percent, receive_amount, created_at, expires_at)
      values ($1, $2, $3, 'EUR', 100, 5, 95, 1000, 3, 95000, now() - interval '15 minutes',
              now() + make_interval(secs => $4)) returning id`,
     [userId, rate.rateId, rate.feeId, opts.expiresInSeconds ?? 600],
@@ -146,7 +146,7 @@ export async function seedBeneficiary(db: pg.PoolClient, userId: string) {
 export async function seedOrder(db: pg.PoolClient, userId: string, quoteId: string, ben: { beneficiaryId: string; accountId: string }) {
   const o = await db.query(
     `insert into public.remittance_orders (user_id, quote_id, beneficiary_id, beneficiary_account_id, beneficiary_snapshot,
-        source_currency, send_amount, fee_amount, net_amount, rate_applied, receive_amount_ves, payment_due_at)
+        source_currency, send_amount, fee_amount, net_amount, rate_applied, receive_amount, payment_due_at)
      values ($1, $2, $3, $4, '{"name":"María Pérez","bank":"0134","account":"•••• 1234"}', 'EUR', 100, 5, 95, 1000, 95000,
              now() + interval '2 hours') returning id, reference`,
     [userId, quoteId, ben.beneficiaryId, ben.accountId],

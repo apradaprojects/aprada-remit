@@ -25,7 +25,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const [{ data: o }, { data: history }, { data: proofs }, { data: payouts }, { data: serverTime }] = await Promise.all([
     supabase
       .from("remittance_orders")
-      .select("id, reference, status, source_currency, send_amount, fee_amount, net_amount, rate_applied, receive_amount_ves, beneficiary_snapshot, payment_instructions, payment_due_at, created_at, cancel_reason")
+      .select("id, reference, status, source_currency, send_amount, fee_amount, net_amount, rate_applied, receive_amount, beneficiary_snapshot, payment_instructions, payment_due_at, created_at, cancel_reason")
       .eq("id", id)
       .maybeSingle(),
     supabase.from("order_status_history").select("id, from_status, to_status, reason, created_at").eq("order_id", id).order("created_at").order("id"),
@@ -59,7 +59,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <CardDescription>Operación {o.reference}</CardDescription>
-              <CardTitle className="mt-1 text-3xl tabular">{formatMoney(o.receive_amount_ves, "VES")}</CardTitle>
+              <CardTitle className="mt-1 text-3xl tabular">{formatMoney(o.receive_amount, "VES")}</CardTitle>
               <p className="mt-1 text-sm text-muted-foreground">para {ben.name}</p>
             </div>
             <Badge variant={badge.variant} data-testid="order-status">{badge.label}</Badge>

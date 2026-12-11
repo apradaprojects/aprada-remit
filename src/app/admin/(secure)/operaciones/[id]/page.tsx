@@ -98,7 +98,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">Pago en Venezuela</CardTitle>
-                <CardDescription>Ejecuta la transferencia de {formatMoney(o.receive_amount_ves, "VES")} desde la banca y registra el justificante.</CardDescription>
+                <CardDescription>Ejecuta la transferencia de {formatMoney(o.receive_amount, "VES")} desde la banca y registra el justificante.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <RevealPayoutDetails orderId={o.id} />
@@ -175,7 +175,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                 <Row k="Comisión" v={formatMoney(o.fee_amount, cur)} />
                 <Row k="Neto" v={formatMoney(o.net_amount, cur)} />
                 <Row k="Tasa" v={formatRate(o.rate_applied)} />
-                <Row k="Recibe" v={formatMoney(o.receive_amount_ves, "VES")} />
+                <Row k="Recibe" v={formatMoney(o.receive_amount, "VES")} />
               </dl>
             </CardContent>
           </Card>

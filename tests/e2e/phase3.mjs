@@ -151,10 +151,10 @@ try {
   await page.waitForURL(/\/cuenta\/operaciones\/[0-9a-f-]{36}/);
   const orderId = page.url().split("/").pop();
   const { rows: [ord] } = await db.query(
-    `select o.*, q.status q_status, q.rate_applied q_rate, q.receive_amount_ves q_recv
+    `select o.*, q.status q_status, q.rate_applied q_rate, q.receive_amount q_recv
        from public.remittance_orders o join public.quotes q on q.id = o.quote_id where o.id = $1`, [orderId]);
   check("Orden creada en pending_payment desde la cotización", ord.status === "pending_payment" && ord.quote_id === quoteId && ord.q_status === "accepted");
-  check("Importes congelados = cotización", Number(ord.rate_applied) === Number(ord.q_rate) && Number(ord.receive_amount_ves) === Number(ord.q_recv), `${ord.rate_applied} / ${ord.receive_amount_ves}`);
+  check("Importes congelados = cotización", Number(ord.rate_applied) === Number(ord.q_rate) && Number(ord.receive_amount) === Number(ord.q_recv), `${ord.rate_applied} / ${ord.receive_amount}`);
   check("Snapshot del beneficiario sin datos completos", !JSON.stringify(ord.beneficiary_snapshot).includes("12345678") && ord.beneficiary_snapshot.account_last4 === "1234");
 
   const instr = await page.getByTestId("payment-instructions").innerText();

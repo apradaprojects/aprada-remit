@@ -63,7 +63,7 @@ export async function getDashboardMetrics(bucket: Bucket = "day"): Promise<Dashb
   const [orders, balances, incidents, rates, commissions, series] = await Promise.all([
     supabase
       .from("remittance_orders")
-      .select("status, source_currency, send_amount, receive_amount_ves, created_at")
+      .select("status, source_currency, send_amount, receive_amount, created_at")
       .gte("created_at", since.toISOString()),
     supabase.from("bank_account_balances").select("currency, available, reserved, is_active"),
     supabase.from("incidents").select("id", { count: "exact", head: true }).in("status", ["open", "investigating"]),
@@ -73,7 +73,7 @@ export async function getDashboardMetrics(bucket: Bucket = "day"): Promise<Dashb
   ]);
 
   const rows = orders.data ?? [];
-  const sum = (filter: (r: (typeof rows)[number]) => boolean, field: "send_amount" | "receive_amount_ves") =>
+  const sum = (filter: (r: (typeof rows)[number]) => boolean, field: "send_amount" | "receive_amount") =>
     rows.filter(filter).reduce((acc, r) => acc.plus(r[field]), new Decimal(0)).toFixed(2);
   const isToday = (r: (typeof rows)[number]) => new Date(r.created_at) >= today;
   const notCancelled = (r: (typeof rows)[number]) => !["cancelled", "payment_expired", "refunded"].includes(r.status);
@@ -101,7 +101,7 @@ export async function getDashboardMetrics(bucket: Bucket = "day"): Promise<Dashb
     volume: {
       EUR: sum((r) => isToday(r) && notCancelled(r) && r.source_currency === "EUR", "send_amount"),
       USD: sum((r) => isToday(r) && notCancelled(r) && r.source_currency === "USD", "send_amount"),
-      VES: sum((r) => isToday(r) && notCancelled(r), "receive_amount_ves"),
+      VES: sum((r) => isToday(r) && notCancelled(r), "receive_amount"),
     },
     pendingToConfirm: {
       EUR: sum((r) => PENDING.includes(r.status) && r.source_currency === "EUR", "send_amount"),

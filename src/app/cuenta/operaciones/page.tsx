@@ -17,7 +17,7 @@ export default async function OrdersPage() {
   const supabase = await createClient();
   const { data: orders } = await supabase
     .from("remittance_orders")
-    .select("id, reference, status, source_currency, send_amount, receive_amount_ves, beneficiary_snapshot, created_at")
+    .select("id, reference, status, source_currency, send_amount, receive_amount, beneficiary_snapshot, created_at")
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -46,7 +46,7 @@ export default async function OrdersPage() {
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <p className="font-semibold tabular">{formatMoney(o.receive_amount_ves, "VES")}</p>
+                      <p className="font-semibold tabular">{formatMoney(o.receive_amount, "VES")}</p>
                       <p className="text-xs text-muted-foreground tabular">{formatMoney(o.send_amount, o.source_currency as "EUR" | "USD")}</p>
                     </div>
                     <Badge variant={b.variant}>{b.label}</Badge>

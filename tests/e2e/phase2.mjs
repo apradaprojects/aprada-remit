@@ -274,11 +274,11 @@ try {
   const countdown = await page.getByTestId("quote-countdown").innerText();
   check("Cuenta atrás de 10 minutos visible", /^(09:5\d|10:00)$/.test(countdown.trim()), countdown);
   const { rows: qRows } = await db.query(
-    "select send_amount::text, fee_amount::text, receive_amount_ves::text, rate_applied::text, extract(epoch from expires_at - created_at)::int secs from public.quotes where id = $1",
+    "select send_amount::text, fee_amount::text, receive_amount::text, rate_applied::text, extract(epoch from expires_at - created_at)::int secs from public.quotes where id = $1",
     [quoteId],
   );
   // comisión = max(1,50 + 250 × 1 %, 2,50) = 4,00 ; neto 246 ; recibe 246 × 58,2 = 14.317,20
-  check("BD: cotización calculada en servidor y congelada 600 s", qRows[0].fee_amount === "4.00" && qRows[0].receive_amount_ves === "14317.20" && qRows[0].secs === 600, JSON.stringify(qRows[0]));
+  check("BD: cotización calculada en servidor y congelada 600 s", qRows[0].fee_amount === "4.00" && qRows[0].receive_amount === "14317.20" && qRows[0].secs === 600, JSON.stringify(qRows[0]));
   check("Cotización muestra importe y beneficiario", (await page.getByText("14.317,20").first().isVisible()) && (await page.getByText("María Mendoza").isVisible()));
   await page.screenshot({ path: `${SHOTS}/16-cuenta-cotizacion.png`, fullPage: true });
 

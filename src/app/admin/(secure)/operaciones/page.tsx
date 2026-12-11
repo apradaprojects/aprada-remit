@@ -30,7 +30,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const supabase = await createClient();
   let query = supabase
     .from("remittance_orders")
-    .select("id, reference, status, source_currency, send_amount, receive_amount_ves, beneficiary_snapshot, created_at, updated_at, payment_due_at")
+    .select("id, reference, status, source_currency, send_amount, receive_amount, beneficiary_snapshot, created_at, updated_at, payment_due_at")
     .order("updated_at", { ascending: false })
     .limit(200);
   const term = q.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
@@ -90,7 +90,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                   <TableCell className="pl-6 font-mono text-xs font-medium"><Link href={`/admin/operaciones/${o.id}`} className="hover:underline">{o.reference}</Link></TableCell>
                   <TableCell>{ben.name}</TableCell>
                   <TableCell className="text-right tabular">{formatMoney(o.send_amount, o.source_currency as "EUR" | "USD")}</TableCell>
-                  <TableCell className="text-right tabular">{formatMoney(o.receive_amount_ves, "VES")}</TableCell>
+                  <TableCell className="text-right tabular">{formatMoney(o.receive_amount, "VES")}</TableCell>
                   <TableCell><Badge variant={b.variant}>{b.label}</Badge></TableCell>
                   <TableCell className="pr-6 text-xs tabular">{formatMadrid(o.updated_at)}</TableCell>
                 </TableRow>

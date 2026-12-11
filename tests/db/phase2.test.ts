@@ -262,7 +262,7 @@ describe("Motor de cotizaciones", () => {
       await activeRate(db, fin, "1000.5");
       const q = await asUser(db, client.id, async () => (await db.query("select * from public.create_quote('EUR', 200, $1)", [KEY()])).rows[0]);
       // comisión = max(2 + 200×1,5 %, 3) = 5,00 ; neto 195 ; recibe 195 × 1000,5 = 195097,50
-      expect(q).toMatchObject({ fee_amount: "5.00", net_amount: "195.00", rate_applied: "1000.50000000", receive_amount_ves: "195097.50", status: "issued" });
+      expect(q).toMatchObject({ fee_amount: "5.00", net_amount: "195.00", rate_applied: "1000.50000000", receive_amount: "195097.50", status: "issued" });
       expect(q).not.toHaveProperty("margin_percent");
       expect(q).not.toHaveProperty("reference_rate");
       const secs = (await db.query("select extract(epoch from expires_at - created_at)::int s from public.quotes where id = $1", [q.id])).rows[0].s;
@@ -300,7 +300,7 @@ describe("Motor de cotizaciones", () => {
       const fin = await staff(db);
       const client = await createAuthUser(db);
       const r1 = await activeRate(db, fin, "1000");
-      const q = await asUser(db, client.id, async () => (await db.query("select id, receive_amount_ves::text v from public.create_quote('EUR', 100, $1)", [KEY()])).rows[0]);
+      const q = await asUser(db, client.id, async () => (await db.query("select id, receive_amount::text v from public.create_quote('EUR', 100, $1)", [KEY()])).rows[0]);
       await asUser(
         db,
         fin,
@@ -310,7 +310,7 @@ describe("Motor de cotizaciones", () => {
         },
         { aal: "aal2" },
       );
-      const after = await db.query("select receive_amount_ves::text v, rate_applied::text r from public.quotes where id = $1", [q.id]);
+      const after = await db.query("select receive_amount::text v, rate_applied::text r from public.quotes where id = $1", [q.id]);
       expect(after.rows[0]).toEqual({ v: q.v, r: "1000.00000000" });
       await db.query("alter table public.quotes disable trigger quotes_guard");
       await db.query("update public.quotes set created_at = now() - interval '20 minutes', expires_at = now() - interval '10 minutes' where id = $1", [q.id]);
@@ -341,10 +341,10 @@ describe("Motor de cotizaciones", () => {
       const fee = { fixedAmount: "2", percent: "1.5", minFee: "3", maxFee: "50", minSendAmount: "20", maxSendAmount: "3000" };
       for (const amount of ["20", "33.33", "99.99", "133.37", "1234.56", "2999.99"]) {
         const q = await asUser(db, client.id, async () =>
-          (await db.query("select fee_amount::text f, receive_amount_ves::text v from public.create_quote('EUR', $1, $2)", [amount, KEY()])).rows[0],
+          (await db.query("select fee_amount::text f, receive_amount::text v from public.create_quote('EUR', $1, $2)", [amount, KEY()])).rows[0],
         );
         const ref = computeQuote(amount, "36.12345678", fee);
-        expect({ f: q.f, v: q.v }).toEqual({ f: ref.feeAmount.toFixed(2), v: ref.receiveAmountVes.toFixed(2) });
+        expect({ f: q.f, v: q.v }).toEqual({ f: ref.feeAmount.toFixed(2), v: ref.receiveAmount.toFixed(2) });
       }
     }));
 });

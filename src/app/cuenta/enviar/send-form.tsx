@@ -15,7 +15,7 @@ import { createQuoteAction } from "./actions";
 type Preview =
   | { available: false }
   | { available: true; outOfRange: true; limits: { min: string; max: string } }
-  | { available: true; outOfRange?: false; feeAmount: string; netAmount: string; rate: string; receiveAmountVes: string; limits: { min: string; max: string } };
+  | { available: true; outOfRange?: false; feeAmount: string; netAmount: string; rate: string; receiveAmount: string; limits: { min: string; max: string } };
 
 const newKey = () => crypto.randomUUID().replaceAll("-", "");
 
@@ -102,7 +102,7 @@ export function SendForm({
             <div className="flex justify-between"><dt className="text-navy-200">Tasa</dt><dd className="tabular">1 {currency} = {formatRate(shown.rate)} VES</dd></div>
             <div className="mt-3 border-t border-white/15 pt-3">
               <dt className="text-navy-200">Recibe en Venezuela</dt>
-              <dd className="text-2xl font-semibold tabular">{formatMoney(shown.receiveAmountVes, "VES")}</dd>
+              <dd className="text-2xl font-semibold tabular">{formatMoney(shown.receiveAmount, "VES")}</dd>
             </div>
           </dl>
         )}

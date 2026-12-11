@@ -70,7 +70,7 @@ export default async function RatesPage() {
                       {["100", "500", "1000"].map((amt) => {
                         let text = "Fuera de límites";
                         try {
-                          text = formatMoney(computeQuote(amt, active.rate, toSchedule(fee)).receiveAmountVes, "VES");
+                          text = formatMoney(computeQuote(amt, active.rate, toSchedule(fee)).receiveAmount, "VES");
                         } catch {}
                         return (
                           <li key={amt} className="rounded-md bg-navy-50 px-2 py-1.5">

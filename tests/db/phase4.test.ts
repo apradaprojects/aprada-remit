@@ -72,8 +72,8 @@ describe("Contabilidad automática del ciclo de una orden", () => {
       expect(fin.rows).toEqual([{ kind: "client_funds_in", direction: "in", amount: "100.00", currency: "EUR" }]);
 
       await go(db, s.ops, id, "pending_payout");
-      const o = (await db.query("select receive_amount_ves, net_amount, fee_amount from public.remittance_orders where id = $1", [id])).rows[0];
-      expect(o.receive_amount_ves).toBe("4632.00");
+      const o = (await db.query("select receive_amount, net_amount, fee_amount from public.remittance_orders where id = $1", [id])).rows[0];
+      expect(o.receive_amount).toBe("4632.00");
       const res = await db.query("select bank_account_id, amount, status from public.liquidity_reservations where order_id = $1", [id]);
       expect(res.rows).toEqual([{ bank_account_id: ves, amount: "4632.00", status: "active" }]);
       const mid = await available(db, ves);

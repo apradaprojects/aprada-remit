@@ -42,7 +42,7 @@ export interface QuoteBreakdown {
   feeAmount: Decimal;
   netAmount: Decimal;
   rateApplied: Decimal;
-  receiveAmountVes: Decimal;
+  receiveAmount: Decimal;
 }
 
 /**
@@ -66,7 +66,7 @@ export function computeQuote(sendAmount: Decimal.Value, rate: Decimal.Value, fee
     feeAmount,
     netAmount,
     rateApplied,
-    receiveAmountVes: round2(netAmount.times(rateApplied)),
+    receiveAmount: round2(netAmount.times(rateApplied)),
   };
 }
 

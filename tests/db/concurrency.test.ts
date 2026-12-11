@@ -111,7 +111,7 @@ describe("concurrencia", () => {
   it("la misma cotización aceptada en paralelo genera una sola orden", async () => {
     const { rows } = await pool.query(
       `insert into public.quotes (user_id, commercial_rate_id, fee_id, source_currency, send_amount, fee_amount, net_amount,
-         rate_applied, margin_percent, receive_amount_ves, expires_at)
+         rate_applied, margin_percent, receive_amount, expires_at)
        values ($1, $2, $3, 'USD', 100, 5, 95, 1000, 3, 95000, now() + interval '10 minutes') returning id`,
       [ids.client, ids.rate.rateId, ids.rate.feeId],
     );
@@ -165,7 +165,7 @@ describe("concurrencia", () => {
     }
     const { rows } = await pool.query(
       `insert into public.quotes (user_id, commercial_rate_id, fee_id, source_currency, send_amount, fee_amount, net_amount,
-         rate_applied, margin_percent, receive_amount_ves, expires_at)
+         rate_applied, margin_percent, receive_amount, expires_at)
        values ($1, $2, $3, 'USD', 100, 5, 95, 1000, 3, 95000, now() + interval '10 minutes') returning id`,
       [me.id, ids.rate.rateId, ids.rate.feeId],
     );
