@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EXPRESS_PRIVACY_NOTICE, EXPRESS_PRIVACY_TITLE } from "@/modules/express/notice";
 
 export const metadata: Metadata = { title: "Legal" };
 
@@ -19,6 +20,10 @@ export default function LegalPage() {
           <p className="text-sm leading-relaxed text-muted-foreground">{body}</p>
         </section>
       ))}
+      <section id="envio-expres" className="scroll-mt-24 space-y-2">
+        <h2 className="text-xl font-semibold text-navy-950">Privacidad del envío exprés</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground"><strong>{EXPRESS_PRIVACY_TITLE}</strong> {EXPRESS_PRIVACY_NOTICE}</p>
+      </section>
     </div>
   );
 }

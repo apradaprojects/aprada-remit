@@ -8,6 +8,7 @@ import { LIMITS, rateLimit } from "@/lib/rate-limit-server";
 import { safeInternalPath } from "@/lib/safe-path";
 import { getDictionary } from "@/lib/i18n";
 import { publicEnv } from "@/lib/env";
+import { registerDevice } from "@/modules/express/server";
 
 export type FormState = {
   error?: string;
@@ -51,6 +52,10 @@ export async function loginAction(_: FormState, formData: FormData): Promise<For
 
   const { data: access } = await supabase.rpc("my_access");
   const isStaff = Boolean((access as { is_staff?: boolean } | null)?.is_staff);
+  if (!isStaff) {
+    const { data: u } = await supabase.auth.getUser();
+    if (u.user) await registerDevice(u.user.id);
+  }
   // El personal siempre pasa por el segundo factor antes de entrar al Back Office
   redirect(isStaff ? "/admin/mfa" : (safeNext(formData.get("next")) ?? "/cuenta"));
 }

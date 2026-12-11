@@ -96,11 +96,19 @@ export async function createCheckoutSession(stripe: Stripe, i: CheckoutInput) {
   );
 }
 
-/** Comisión real de Stripe del cargo (desde la transacción de saldo), si ya está disponible. */
-export async function paymentFee(stripe: Stripe, paymentIntentId: string): Promise<{ fee: number; currency: string } | null> {
+/** Datos del cargo: comisión real de Stripe (si ya está disponible) y huella de la tarjeta. */
+export interface ChargeDetails {
+  fee: { fee: number; currency: string } | null;
+  card: { fingerprint: string; last4: string | null; brand: string | null } | null;
+}
+
+export async function chargeDetails(stripe: Stripe, paymentIntentId: string): Promise<ChargeDetails> {
   const pi = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ["latest_charge.balance_transaction"] });
   const charge = typeof pi.latest_charge === "object" ? pi.latest_charge : null;
   const bt = charge && typeof charge.balance_transaction === "object" ? charge.balance_transaction : null;
-  if (!bt) return null;
-  return { fee: fromMinorUnits(bt.fee), currency: bt.currency.toUpperCase() };
+  const c = charge?.payment_method_details?.card ?? null;
+  return {
+    fee: bt ? { fee: fromMinorUnits(bt.fee), currency: bt.currency.toUpperCase() } : null,
+    card: c?.fingerprint ? { fingerprint: c.fingerprint, last4: c.last4 ?? null, brand: c.brand ?? null } : null,
+  };
 }

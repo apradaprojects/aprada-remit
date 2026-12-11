@@ -16,6 +16,9 @@ import { ProofUploader } from "./proof-uploader";
 import { CancelOrderForm } from "./cancel-form";
 import { PayWithCardForm } from "./pay-card-form";
 import { explorerTxUrl } from "@/modules/beneficiaries/wallet";
+import { publicEnv } from "@/lib/env";
+import { trackingToken } from "@/modules/express/server";
+import { TrackingLink } from "./tracking-link";
 
 const PROOF_LABEL = { uploaded: "Pendiente de revisión", accepted: "Aceptado", rejected: "Rechazado" } as const;
 
@@ -246,6 +249,9 @@ export default async function OrderPage({
         <CardContent>
           <OrderTimeline history={history ?? []} showReasons={false} />
           <UpcomingSteps steps={upcoming} />
+          <div className="mt-4 border-t pt-4">
+            <TrackingLink url={`${publicEnv.NEXT_PUBLIC_SITE_URL}/seguimiento/${o.reference}/${trackingToken(o.id)}`} />
+          </div>
         </CardContent>
       </Card>
 

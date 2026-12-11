@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bell, Home, ListOrdered, LogOut, Send, User, Users } from "lucide-react";
+import { Bell, Home, ListOrdered, LogOut, Send, User, Users, Zap } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { NavLink } from "@/components/layout/nav-link";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
@@ -15,6 +15,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
   if (access?.isStaff) redirect("/admin"); // el personal no opera como cliente con la misma cuenta
   const { locale, t } = await getDictionary();
   const supabase = await createClient();
+  const { data: me } = await supabase.from("users").select("is_express").eq("id", user.id).single();
   const { count: unread } = await supabase
     .from("notifications")
     .select("id", { count: "exact", head: true })
@@ -23,7 +24,8 @@ export default async function AccountLayout({ children }: { children: React.Reac
     .is("read_at", null);
 
   const items = [
-    { href: "/cuenta", label: t.account.overview, icon: Home, exact: true },
+    ...(me?.is_express ? [{ href: "/cuenta/expres", label: "Envío exprés", icon: Zap, exact: false }] : []),
+    ...(me?.is_express ? [] : [{ href: "/cuenta", label: t.account.overview, icon: Home, exact: true }]),
     { href: "/cuenta/enviar", label: t.account.newTransfer, icon: Send },
     { href: "/cuenta/operaciones", label: t.account.operations, icon: ListOrdered },
     { href: "/cuenta/beneficiarios", label: t.account.beneficiaries, icon: Users },

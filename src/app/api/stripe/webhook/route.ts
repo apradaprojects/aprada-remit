@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { createSystemClient } from "@/lib/supabase/admin";
-import { fromMinorUnits, paymentFee, stripeConfig } from "@/modules/payments/stripe";
+import { type ChargeDetails, chargeDetails, fromMinorUnits, stripeConfig } from "@/modules/payments/stripe";
 
 /**
  * Webhook de Stripe. Solo acepta eventos con firma válida (STRIPE_WEBHOOK_SECRET).
@@ -33,8 +33,9 @@ export async function POST(request: NextRequest) {
     case "checkout.session.async_payment_succeeded": {
       const s = event.data.object;
       const pi = typeof s.payment_intent === "string" ? s.payment_intent : (s.payment_intent?.id ?? null);
-      let fee: { fee: number; currency: string } | null = null;
-      if (pi && s.payment_status === "paid") fee = await paymentFee(cfg.stripe, pi).catch(() => null);
+      let details: ChargeDetails = { fee: null, card: null };
+      if (pi && s.payment_status === "paid") details = await chargeDetails(cfg.stripe, pi).catch(() => details);
+      const fee = details.fee;
       result = await db.rpc("system_card_checkout_completed", {
         p_event_id: event.id,
         p_session_id: s.id,
@@ -46,6 +47,17 @@ export async function POST(request: NextRequest) {
         p_fee: fee?.fee ?? null,
         p_fee_currency: fee?.currency ?? null,
       });
+      // Huella de la tarjeta (envío exprés): vincula identidades que pagan con la misma tarjeta.
+      // Solo guardamos la huella que da Stripe, los 4 últimos dígitos y la marca; nunca el número.
+      if (!result.error && details.card) {
+        const fp = await db.rpc("system_card_fingerprint", {
+          p_session_id: s.id,
+          p_fingerprint: details.card.fingerprint,
+          p_last4: details.card.last4,
+          p_brand: details.card.brand,
+        });
+        if (fp.error) console.error("stripe.webhook.fingerprint", fp.error.message);
+      }
       break;
     }
     case "checkout.session.expired":

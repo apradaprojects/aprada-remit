@@ -32,7 +32,14 @@ export function ConfirmOrderForm({
     <form action={action} className="w-full space-y-4" data-testid="confirm-order-form">
       <input type="hidden" name="quoteId" value={quoteId} />
       {state.error && (
-        <Alert variant="destructive"><AlertDescription>{state.error}</AlertDescription></Alert>
+        <Alert variant="destructive">
+          <AlertDescription>
+            {state.error}
+            {/trimestre|verificación de identidad.*caduc/i.test(state.error) && (
+              <> <Link href="/cuenta/expres" className="font-medium underline">Ver mis límites o crear una cuenta completa</Link></>
+            )}
+          </AlertDescription>
+        </Alert>
       )}
       {fixed ? (
         <input type="hidden" name="beneficiaryId" value={fixed} />

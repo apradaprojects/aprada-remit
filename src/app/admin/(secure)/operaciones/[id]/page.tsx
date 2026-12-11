@@ -43,7 +43,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
 
   const actorIds = [...new Set([o.user_id, ...(history ?? []).map((h) => h.changed_by)].filter(Boolean))] as string[];
   const [{ data: actors }, { data: profile }] = await Promise.all([
-    supabase.from("users").select("id, email, account_type").in("id", actorIds),
+    supabase.from("users").select("id, email, account_type, is_express").in("id", actorIds),
     supabase.from("user_profiles").select("first_name, last_name").eq("user_id", o.user_id).maybeSingle(),
   ]);
   const actorName = (uid: string | null) => {
@@ -257,7 +257,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           <Card>
             <CardHeader><CardTitle className="text-base">Cliente</CardTitle></CardHeader>
             <CardContent className="space-y-1 text-sm">
-              <p className="font-medium">{profile ? `${profile.first_name} ${profile.last_name}` : "—"}</p>
+              <p className="font-medium">{profile ? `${profile.first_name} ${profile.last_name}` : "—"}{client?.is_express && <Badge variant="secondary" className="ml-2">Envío exprés</Badge>}</p>
               <p className="text-muted-foreground">{client?.email ?? "—"}</p>
               {can(access, "clients.read") && <Link href={`/admin/clientes/${o.user_id}`} className="text-navy-800 hover:underline">Ver ficha</Link>}
               {can(access, "clients.read") && <Link href={`/admin/clientes/${o.user_id}/vista?op=${o.id}`} className="ml-3 text-navy-800 hover:underline">Ver como el cliente</Link>}

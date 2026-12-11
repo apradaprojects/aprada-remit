@@ -282,7 +282,18 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
+      // Plantillas en español con el código de 6 cifras ({{ .Token }}): el envío exprés entra con código.
+      // En el proyecto online hay que copiarlas en Authentication → Email Templates (docs/16-ENVIO-EXPRES.md).
+      "template": {
+        "magic_link": {
+          "subject": "Tu código de acceso a APRADA REMIT",
+          "content_path": "./supabase/templates/magic_link.html"
+        },
+        "confirmation": {
+          "subject": "Confirma tu email en APRADA REMIT",
+          "content_path": "./supabase/templates/confirmation.html"
+        }
+      },
       // "template": {
       //   "invite": {
       //     "subject": "You have been invited",

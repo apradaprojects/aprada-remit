@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowRight, ShieldCheck, Send, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,10 +17,11 @@ export default async function AccountHome() {
 
   const [{ data: profile }, { data: account }, { count: ordersCount }, { count: beneficiariesCount }] = await Promise.all([
     supabase.from("user_profiles").select("first_name").eq("user_id", user.id).single(),
-    supabase.from("users").select("kyc_status").eq("id", user.id).single(),
+    supabase.from("users").select("kyc_status, is_express").eq("id", user.id).single(),
     supabase.from("remittance_orders").select("id", { count: "exact", head: true }),
     supabase.from("beneficiaries").select("id", { count: "exact", head: true }).eq("is_archived", false),
   ]);
+  if (account?.is_express) redirect("/cuenta/expres");
   const kyc = (account?.kyc_status ?? "not_started") as keyof typeof KYC_TONE;
 
   return (

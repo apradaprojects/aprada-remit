@@ -23,7 +23,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   const supabase = await createClient();
   let query = supabase
     .from("users")
-    .select("id, email, status, kyc_status, created_at, user_profiles(first_name, last_name, country_of_residence)")
+    .select("id, email, status, kyc_status, is_express, created_at, user_profiles(first_name, last_name, country_of_residence)")
     .eq("account_type", "client")
     .order("created_at", { ascending: false })
     .limit(100);
@@ -65,7 +65,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
               const k = c.kyc_status as KycStatus;
               return (
                 <TableRow key={c.id}>
-                  <TableCell className="pl-6 font-medium"><Link href={`/admin/clientes/${c.id}`} className="hover:underline">{p ? `${p.first_name} ${p.last_name}` : "—"}</Link></TableCell>
+                  <TableCell className="pl-6 font-medium"><Link href={`/admin/clientes/${c.id}`} className="hover:underline">{p ? `${p.first_name} ${p.last_name}` : "—"}</Link>{c.is_express && <Badge variant="secondary" className="ml-2">Exprés</Badge>}</TableCell>
                   <TableCell>{c.email}</TableCell>
                   <TableCell>{p?.country_of_residence ?? "—"}</TableCell>
                   <TableCell><Badge variant={KYC_TONE[k]}>{KYC_LABEL[k]}</Badge></TableCell>

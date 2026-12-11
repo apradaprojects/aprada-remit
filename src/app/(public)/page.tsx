@@ -1,4 +1,5 @@
-import { CheckCircle2, Mail } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, Mail, Zap } from "lucide-react";
 import { Calculator } from "@/components/calculator/calculator";
 import { getDictionary } from "@/lib/i18n";
 
@@ -21,6 +22,11 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
+            <Link href="/envio-expres" data-testid="home-express"
+              className="inline-flex items-center gap-2 rounded-lg border border-navy-200 bg-white px-4 py-2.5 text-sm font-medium text-navy-900 shadow-xs hover:bg-navy-50">
+              <Zap className="size-4 text-navy-700" aria-hidden />
+              {locale === "en" ? "One-off transfer? Send without creating a full account" : "¿Un envío puntual? Envía sin crear una cuenta completa"}
+            </Link>
           </div>
           <div className="md:pl-6">
             <Calculator t={t.calculator} locale={locale} />

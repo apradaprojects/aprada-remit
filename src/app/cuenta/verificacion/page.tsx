@@ -15,12 +15,14 @@ export default async function VerificationPage() {
   const { t } = await getDictionary();
   const supabase = await createClient();
   const [{ data: account }, { data: p }, { data: last }] = await Promise.all([
-    supabase.from("users").select("kyc_status").eq("id", user.id).single(),
+    supabase.from("users").select("kyc_status, is_express").eq("id", user.id).single(),
     supabase.from("user_profiles").select("document_last4, date_of_birth, address_line1, city, postal_code, phone, country_of_residence").eq("user_id", user.id).single(),
     supabase.from("identity_verifications").select("status, submitted_at, reviewed_at, rejection_reason").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const kyc = (account?.kyc_status ?? "not_started") as KycStatus;
-  const profileComplete = Boolean(p?.document_last4 && p?.date_of_birth && p?.address_line1 && p?.city && p?.postal_code && p?.phone && p?.country_of_residence);
+  // Envío exprés: sin dirección postal (minimización); el resto, igual
+  const profileComplete = Boolean(p?.document_last4 && p?.date_of_birth && p?.phone && p?.country_of_residence &&
+    (account?.is_express || (p?.address_line1 && p?.city && p?.postal_code)));
   const canSubmit = ["not_started", "rejected", "expired"].includes(kyc);
 
   return (

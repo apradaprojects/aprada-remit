@@ -29,6 +29,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         {t.auth.noAccount}{" "}
         <Link href="/registro" className="font-medium text-navy-900 underline-offset-4 hover:underline">{t.nav.register}</Link>
       </p>
+      <p className="text-center text-sm text-muted-foreground" data-testid="login-express">
+        ¿Hiciste un envío exprés?{" "}
+        <Link href="/envio-expres?entrar=1" className="font-medium text-navy-900 underline-offset-4 hover:underline">Entra con un código</Link>
+      </p>
     </div>
   );
 }

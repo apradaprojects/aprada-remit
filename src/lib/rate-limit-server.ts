@@ -11,7 +11,7 @@ import { createMemoryRateLimiter, type RateLimiter } from "./rate-limit";
  * Si la BD no responde se usa un limitador en memoria de la instancia (degradación segura:
  * se sigue limitando, solo que por instancia) y se deja constancia en el registro.
  */
-export type Scope = "login" | "register" | "recover" | "preview" | "proof_upload" | "kyc_upload" | "public_view" | "report_pdf" | "quote";
+export type Scope = "login" | "register" | "recover" | "preview" | "proof_upload" | "kyc_upload" | "public_view" | "report_pdf" | "quote" | "otp_send" | "otp_verify" | "tracking";
 
 const fallbacks = new Map<string, RateLimiter>();
 
@@ -43,4 +43,7 @@ export const LIMITS = {
   kycUpload: [20, 60 * 60],      // por usuario
   publicView: [60, 60],          // páginas públicas de tasas, por IP
   reportPdf: [30, 60 * 60],      // descargas de PDF, por usuario
+  otpSend: [5, 60 * 60],         // códigos de envío exprés, por IP y por correo
+  otpVerify: [10, 15 * 60],      // intentos de código, por IP + correo
+  tracking: [60, 60],            // enlaces de seguimiento, por IP
 } as const satisfies Record<string, readonly [number, number]>;
