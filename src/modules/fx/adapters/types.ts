@@ -8,7 +8,7 @@ export interface FxObservation {
   sourceCode: string;
   value: string; // decimal como texto para no perder precisión
   baseCurrency: "USD" | "EUR" | "USDT";
-  quoteCurrency: "VES";
+  quoteCurrency: "VES" | "USD";
   observedAt: Date; // fecha del dato según la fuente
   validFrom?: Date;
   validUntil?: Date;

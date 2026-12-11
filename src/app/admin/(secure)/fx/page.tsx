@@ -1,76 +1,98 @@
+import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createClient } from "@/lib/supabase/server";
+import { formatMadrid, serverNowMs, toMadridLocalInput } from "@/lib/time";
 import { requireStaff } from "@/modules/access/guards";
-import { Info } from "lucide-react";
+import { can } from "@/modules/access/permissions";
+import { fmtAge, fmtPct, fmtRate } from "@/modules/reports/summary";
+import { ShieldCheck } from "lucide-react";
+import { ObservationForm } from "./forms";
+import { KIND_LABEL, METHOD_LABEL, displayStatus, type FxOverviewRow } from "./labels";
 
 export const metadata = { title: "FX Control" };
 
-const STATUS = {
-  available: { label: "Disponible", variant: "success" },
-  stale: { label: "Dato antiguo", variant: "warning" },
-  disconnected: { label: "Desconectada", variant: "destructive" },
-  error: { label: "Error de consulta", variant: "destructive" },
-  manual: { label: "Carga manual", variant: "muted" },
-} as const;
-
 export default async function FxControlPage() {
-  await requireStaff("fx.read");
+  const access = await requireStaff("fx.read");
   const supabase = await createClient();
-  const { data: sources } = await supabase
-    .from("exchange_sources")
-    .select("code, name, kind, base_currency, quote_currency, fetch_method, status, reliability_score, last_success_at, stale_after_minutes, terms_verified, notes")
-    .order("display_order");
+  const { data, error } = await supabase.rpc("admin_fx_overview");
+  const rows = (data ?? []) as FxOverviewRow[];
+  const now = serverNowMs();
+  const canManage = can(access, "fx.manage");
+  const options = rows.filter((r) => r.is_enabled).map((r) => ({
+    code: r.code, name: r.name, pair: `${r.base_currency}/${r.quote_currency}`, automated: r.fetch_method !== "manual",
+  }));
 
   return (
     <>
-      <PageHeader title="FX CONTROL" description="Referencias cambiarias externas. Separadas de las tasas comerciales APRADA." />
+      <PageHeader title="FX CONTROL" description="Referencias cambiarias externas, cada una con su dato y su antigüedad. Separadas de las tasas comerciales APRADA." />
       <Alert variant="info" className="mb-6">
-        <Info />
-        <AlertTitle>Ninguna fuente se consulta automáticamente todavía</AlertTitle>
+        <ShieldCheck />
+        <AlertTitle>Solo se consultan automáticamente las fuentes con API oficial verificada</AlertTitle>
         <AlertDescription>
-          Cada fuente tendrá su adaptador independiente en la Fase 5, solo si existe API oficial o documentada y sus términos
-          lo permiten. Si una fuente falla, nunca se sustituye su valor por el de otra.
+          Hoy: BCE (EUR/USD). BCV, Binance, OKX, BingX y MEXC no ofrecen API pública documentada; Bybit y Bitget exigen
+          una clave de anunciante; Yadio no publica términos de uso; DolarParalelo no tiene API. Esas fuentes se cargan a mano
+          con autor y hora. Si una fuente falla, nunca se usa el valor de otra.
         </AlertDescription>
       </Alert>
-      <Card className="py-0">
-        <Table>
+      {error && <Alert variant="destructive" className="mb-6"><AlertDescription>No se pudo cargar FX CONTROL.</AlertDescription></Alert>}
+
+      <Card className="mb-6 py-0">
+        <Table data-testid="fx-sources">
           <TableHeader>
             <TableRow>
               <TableHead>Fuente</TableHead>
               <TableHead>Par</TableHead>
-              <TableHead>Tipo</TableHead>
               <TableHead>Método</TableHead>
+              <TableHead className="text-right">Último valor</TableHead>
+              <TableHead className="text-right">Variación</TableHead>
+              <TableHead>Fecha del dato</TableHead>
               <TableHead>Estado</TableHead>
-              <TableHead>Último dato</TableHead>
-              <TableHead className="text-right">Fiabilidad</TableHead>
-              <TableHead>Notas</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {(sources ?? []).map((s) => {
-              const st = STATUS[s.status as keyof typeof STATUS];
+            {rows.map((r) => {
+              const st = displayStatus(r);
+              const age = r.last_observed_at ? (now - new Date(r.last_observed_at).getTime()) / 60000 : null;
               return (
-                <TableRow key={s.code}>
-                  <TableCell className="font-medium">{s.name}</TableCell>
-                  <TableCell className="tabular">{s.base_currency}/{s.quote_currency}</TableCell>
-                  <TableCell className="capitalize">{s.kind}</TableCell>
-                  <TableCell>{s.fetch_method}</TableCell>
-                  <TableCell><Badge variant={st.variant}>{st.label}</Badge></TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {s.last_success_at ? new Date(s.last_success_at).toLocaleString("es-ES", { timeZone: "Europe/Madrid" }) : "Sin datos"}
+                <TableRow key={r.code} data-source={r.code}>
+                  <TableCell>
+                    <Link href={`/admin/fx/${r.code}`} className="font-medium text-brand-700 hover:underline">{r.name}</Link>
+                    <div className="text-xs text-muted-foreground">{KIND_LABEL[r.kind] ?? r.kind} · fiabilidad {Math.round(Number(r.reliability_score) * 100)} %</div>
                   </TableCell>
-                  <TableCell className="tabular text-right">{Math.round(Number(s.reliability_score) * 100)} %</TableCell>
-                  <TableCell className="max-w-xs truncate text-xs text-muted-foreground" title={s.notes ?? ""}>{s.notes}</TableCell>
+                  <TableCell className="tabular">{r.base_currency}/{r.quote_currency}</TableCell>
+                  <TableCell>{METHOD_LABEL[r.fetch_method] ?? r.fetch_method}</TableCell>
+                  <TableCell className="tabular text-right font-medium">{fmtRate(r.last_value)}</TableCell>
+                  <TableCell className={`tabular text-right ${r.change_percent != null && Number(r.change_percent) > 0 ? "text-emerald-700" : r.change_percent != null && Number(r.change_percent) < 0 ? "text-red-700" : ""}`}>{fmtPct(r.change_percent)}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {r.last_observed_at ? <>{formatMadrid(r.last_observed_at)} <span className="text-xs">(hace {fmtAge(age)})</span></> : "Sin datos"}
+                    {r.last_error && <div className="max-w-56 truncate text-xs text-destructive" title={r.last_error}>{r.last_error}</div>}
+                  </TableCell>
+                  <TableCell><Badge variant={st.variant}>{st.label}</Badge></TableCell>
                 </TableRow>
               );
             })}
           </TableBody>
         </Table>
       </Card>
+
+      {canManage && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Registrar un dato manual</CardTitle>
+            <CardDescription>
+              Copia el valor publicado por la fuente con su fecha y hora. Queda registrado a tu nombre y no se puede editar: un
+              error se corrige registrando el dato correcto.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ObservationForm sources={options} defaultAt={toMadridLocalInput(new Date(now))} />
+          </CardContent>
+        </Card>
+      )}
     </>
   );
 }

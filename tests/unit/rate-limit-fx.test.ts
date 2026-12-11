@@ -26,9 +26,9 @@ describe("FX", () => {
   });
 
   it("los adaptadores manuales no inventan valores", async () => {
-    const r = await getFxAdapter("binance_p2p").fetchLatest();
+    const r = await getFxAdapter("binance_p2p", "binance_p2p").fetchLatest();
     expect(r.ok).toBe(false);
-    expect(getFxAdapter("bcv").isAutomated()).toBe(false);
-    expect(() => getFxAdapter("desconocida")).toThrow();
+    expect(getFxAdapter("bcv", "bcv_usd").isAutomated()).toBe(false);
+    expect(() => getFxAdapter("desconocida", "x")).toThrow();
   });
 });

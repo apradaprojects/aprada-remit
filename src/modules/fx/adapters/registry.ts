@@ -1,12 +1,21 @@
+import { EcbFxAdapter } from "./ecb";
 import { ManualFxAdapter } from "./manual";
 import type { FxSourceAdapter } from "./types";
 
 /**
  * Registro de adaptadores por adapter_key (columna de exchange_sources).
- * Fase 1: todas las fuentes en modo manual. En la Fase 5 se sustituirán por
- * adaptadores automáticos SOLO cuando la API y sus términos estén verificados.
+ *
+ * Verificación de la Fase 5 (diciembre de 2026):
+ *  - ecb: API oficial y documentada del BCE → automático.
+ *  - bcv: el BCV no ofrece API oficial; su web no se raspa → manual.
+ *  - binance_p2p, okx_p2p, bingx_p2p, mexc_p2p: sin API pública documentada para anuncios P2P → manual.
+ *  - bybit_p2p, bitget_p2p: API P2P solo para anunciantes con clave propia → manual hasta tener credencial.
+ *  - yadio: API anunciada sin términos de uso publicados → manual hasta confirmar términos.
+ *  - dolarparalelo: sin API pública → manual.
+ * Un adaptador nuevo solo se añade aquí cuando su API y sus términos estén verificados.
  */
 export const FX_ADAPTER_KEYS = [
+  "ecb",
   "bcv",
   "binance_p2p",
   "bybit_p2p",
@@ -18,10 +27,8 @@ export const FX_ADAPTER_KEYS = [
   "dolarparalelo",
 ] as const;
 
-const registry = new Map<string, FxSourceAdapter>(FX_ADAPTER_KEYS.map((k) => [k, new ManualFxAdapter(k)]));
-
-export function getFxAdapter(adapterKey: string): FxSourceAdapter {
-  const adapter = registry.get(adapterKey);
-  if (!adapter) throw new Error(`Adaptador FX desconocido: ${adapterKey}`);
-  return adapter;
+export function getFxAdapter(adapterKey: string, sourceCode: string): FxSourceAdapter {
+  if (!(FX_ADAPTER_KEYS as readonly string[]).includes(adapterKey)) throw new Error(`Adaptador FX desconocido: ${adapterKey}`);
+  if (adapterKey === "ecb") return new EcbFxAdapter(sourceCode);
+  return new ManualFxAdapter(sourceCode);
 }

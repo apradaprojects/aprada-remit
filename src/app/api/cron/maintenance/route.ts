@@ -2,11 +2,14 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createSystemClient } from "@/lib/supabase/admin";
 import { serverEnv } from "@/lib/server-env";
+import { runDueFxSources } from "@/modules/fx/runner";
+import { runScheduledReport } from "@/modules/reports/pipeline";
 
 /**
  * Tareas periódicas del sistema (cada minuto): activar tasas programadas por un
  * administrador cuya hora ha llegado caducar cotizaciones vencidas y
- * marcar como vencidas las órdenes cuyo plazo de pago ha terminado.
+ * marcar como vencidas las órdenes cuyo plazo de pago ha terminado, caducar publicaciones,
+ * consultar las fuentes FX automáticas verificadas y generar el informe diario (08:00 Madrid).
  * Protegido con CRON_SECRET (cabecera Authorization: Bearer …).
  */
 function authorized(request: NextRequest): boolean {
@@ -21,18 +24,26 @@ function authorized(request: NextRequest): boolean {
 export async function GET(request: NextRequest) {
   if (!authorized(request)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const db = createSystemClient();
-  const [rates, quotes, orders] = await Promise.all([
+  const [rates, quotes, orders, pubs, stale] = await Promise.all([
     db.rpc("run_activate_due_rates"),
     db.rpc("run_expire_quotes"),
     db.rpc("run_expire_unpaid_orders"),
+    db.rpc("run_expire_publications"),
+    db.rpc("run_fx_mark_stale"),
   ]);
-  const failed = rates.error ?? quotes.error ?? orders.error;
+  const failed = rates.error ?? quotes.error ?? orders.error ?? pubs.error ?? stale.error;
   if (failed) return NextResponse.json({ ok: false, error: failed.message }, { status: 500 });
+  // Tareas con red: un fallo se registra en su tabla y no bloquea el resto
+  const fx = await runDueFxSources(db).catch((e: Error) => [{ code: "*", ok: false, error: e.message }]);
+  const report = await runScheduledReport(db).catch((e: Error) => ({ error: e.message }));
   return NextResponse.json({
     ok: true,
     activatedRates: rates.data,
     expiredQuotes: quotes.data,
     expiredOrders: orders.data,
+    expiredPublications: pubs.data,
+    fx,
+    report,
     at: new Date().toISOString(),
   });
 }

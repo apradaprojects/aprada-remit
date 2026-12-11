@@ -41,6 +41,11 @@ async function payout(db: pg.PoolClient, s: { client: string; ops: string }, id:
   await asUser(db, s.ops, async () =>
     db.query("select public.admin_register_payout($1, $2, $3, 'p.png', 'image/png', 9, $4, 'REF-1234', now())", [id, await ver(db, id), path, SHA()]), S);
 }
+/** Saldos al inicio de la prueba: las comprobaciones son por diferencia (la BD puede traer datos del E2E). */
+const snapshot = async (db: pg.PoolClient) =>
+  new Map((await db.query("select code, balance from public.ledger_account_balances")).rows.map((r) => [r.code as string, Number(r.balance)]));
+const delta = async (db: pg.PoolClient, base: Map<string, number>, code: string) =>
+  Math.round(((await balanceOf(db, code)) - (base.get(code) ?? 0)) * 100) / 100;
 const balanceOf = async (db: pg.PoolClient, code: string) =>
   Number((await db.query("select balance from public.ledger_account_balances where code = $1", [code])).rows[0].balance);
 const vesAccount = async (db: pg.PoolClient) =>
@@ -56,6 +61,7 @@ describe("Contabilidad automática del ciclo de una orden", () => {
   it("fondos → reserva VES → pago: movimientos, asientos cuadrados, comisión y margen", () =>
     inRollback(pool, async (db) => {
       const s = await scenario(db);
+      const b0 = await snapshot(db);
       const ves = await vesAccount(db);
       const before = await available(db, ves);
       const id = await s.order();
@@ -79,9 +85,9 @@ describe("Contabilidad automática del ciclo de una orden", () => {
       expect(Number(after.available)).toBeCloseTo(Number(mid.available), 2); // la salida consume la reserva: no descuenta dos veces
       const c = (await db.query("select fee_amount, fx_margin_amount from public.commissions where order_id = $1", [id])).rows[0];
       expect(c).toEqual({ fee_amount: o.fee_amount, fx_margin_amount: "3.86" }); // 96,50 − 4.632/50
-      expect(await balanceOf(db, "2000.EUR")).toBe(0);
-      expect(await balanceOf(db, "4000.EUR")).toBeCloseTo(Number(o.fee_amount), 2);
-      expect(await balanceOf(db, "4010.EUR")).toBeCloseTo(3.86, 2);
+      expect(await delta(db, b0, "2000.EUR")).toBe(0);
+      expect(await delta(db, b0, "4000.EUR")).toBeCloseTo(Number(o.fee_amount), 2);
+      expect(await delta(db, b0, "4010.EUR")).toBeCloseTo(3.86, 2);
       for (const row of await ledgerCheck(db, s.fin)) expect(Number(row.difference)).toBe(0);
     }));
 
@@ -99,6 +105,7 @@ describe("Contabilidad automática del ciclo de una orden", () => {
   it("reembolso: libera la reserva y devuelve los fondos; no se cancela una orden con fondos", () =>
     inRollback(pool, async (db) => {
       const s = await scenario(db);
+      const b0 = await snapshot(db);
       const id = await s.order();
       await proof(db, s.client, id);
       await go(db, s.ops, id, "payment_under_review");
@@ -111,7 +118,7 @@ describe("Contabilidad automática del ciclo de una orden", () => {
       await go(db, s.ops, id, "refunded");
       const m = await db.query("select kind, direction, amount from public.treasury_movements where order_id = $1 order by created_at", [id]);
       expect(m.rows.map((r) => `${r.kind}:${r.direction}:${r.amount}`)).toEqual(["client_funds_in:in:100.00", "refund_out:out:100.00"]);
-      expect(await balanceOf(db, "2000.EUR")).toBe(0);
+      expect(await delta(db, b0, "2000.EUR")).toBe(0);
       expect((await db.query("select count(*)::int n from public.commissions where order_id = $1", [id])).rows[0].n).toBe(0);
       for (const row of await ledgerCheck(db, s.fin)) expect(Number(row.difference)).toBe(0);
     }));
@@ -121,6 +128,7 @@ describe("Tesorería manual", () => {
   it("alta de cuentas con asiento de apertura, compra de liquidez, traspaso y gasto bancario", () =>
     inRollback(pool, async (db) => {
       const s = await scenario(db);
+      const b0 = await snapshot(db);
       const mk = (name: string, cur: string, purpose: string, opening: string) =>
         asUser(db, s.fin, async () => (await db.query(
           "select public.admin_create_bank_account($1, 'Banco Test', 'ES', $2, $3, 'APRADA', '•••• 1', $4) id", [name, cur, purpose, opening])).rows[0].id as string, S);
@@ -154,8 +162,8 @@ describe("Tesorería manual", () => {
       // Los movimientos son inmutables
       await expectError(asUser(db, s.sup, () => db.query("update public.treasury_movements set amount = 1 where id = $1", [f1]), S), /permission denied|inmutable|no se puede/i);
 
-      expect(await balanceOf(db, "1900.EUR")).toBe(500);
-      expect(await balanceOf(db, "5000.EUR")).toBe(1000); // 5 + 1000 − 5 retrocedido
+      expect(await delta(db, b0, "1900.EUR")).toBe(500);
+      expect(await delta(db, b0, "5000.EUR")).toBe(1000); // 5 + 1000 − 5 retrocedido
       for (const row of await ledgerCheck(db, s.fin)) expect(Number(row.difference)).toBe(0);
     }));
 

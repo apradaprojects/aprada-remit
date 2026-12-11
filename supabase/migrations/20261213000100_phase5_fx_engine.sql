@@ -309,6 +309,7 @@ declare
   v_liquidity jsonb;
   v_alerts jsonb := '[]'::jsonb;
   v_gap jsonb;
+  v_no_data text[] := '{}';
   v_cur text;
   v_ref record;
   v_src public.exchange_sources;
@@ -347,9 +348,12 @@ begin
       v_alerts := v_alerts || jsonb_build_array(format('%s: dato antiguo (%s h).', r.e ->> 'name',
                     round((r.e ->> 'age_minutes')::numeric / 60)));
     elsif r.e ->> 'freshness' = 'no_data' then
-      v_alerts := v_alerts || jsonb_build_array(format('%s: sin datos.', r.e ->> 'name'));
+      v_no_data := v_no_data || (r.e ->> 'name');
     end if;
   end loop;
+  if cardinality(v_no_data) > 0 then
+    v_alerts := v_alerts || jsonb_build_array(format('Sin datos: %s.', array_to_string(v_no_data, ', ')));
+  end if;
 
   -- Brecha entre referencias en dólares (USD y USDT frente a VES) con dato fresco
   select jsonb_build_object('min_source', mn.name, 'min_value', mn.value, 'max_source', mx.name, 'max_value', mx.value,
@@ -439,6 +443,10 @@ begin
     'sources', v_sources, 'usd_gap', v_gap, 'commercial_rates', v_commercial, 'proposals', v_proposals,
     'activity', v_activity, 'liquidity_ves', v_liquidity, 'alerts', v_alerts);
 end $$;
+
+-- Los informes no se borran (histórico)
+create trigger daily_fx_reports_no_delete before delete on public.daily_fx_reports
+  for each row execute function app.forbid_mutation();
 
 create or replace function app.generate_daily_report(p_date date, p_actor uuid)
 returns uuid language plpgsql security definer set search_path = '' as $$

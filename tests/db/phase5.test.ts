@@ -14,6 +14,26 @@ const record = (db: pg.PoolClient, who: string, code: string, value: string, at 
 const source = async (db: pg.PoolClient, code: string) =>
   (await db.query("select * from public.exchange_sources where code = $1", [code])).rows[0];
 
+/**
+ * Aísla cada prueba de los datos que haya dejado el E2E (dentro de la transacción que se
+ * revierte): las fuentes existentes se apartan y se crean copias limpias con el mismo código.
+ */
+async function isolate(db: pg.PoolClient) {
+  await db.query(`update public.exchange_sources set code = code || '_x' || substr(md5(random()::text), 1, 4), is_enabled = false`);
+  await db.query(`insert into public.exchange_sources (code, name, kind, base_currency, quote_currency, fetch_method, adapter_key, status,
+      reliability_score, refresh_interval_minutes, stale_after_minutes, terms_verified, docs_url, display_order, notes)
+    select regexp_replace(code, '_x[0-9a-f]{4}$', ''), name, kind, base_currency, quote_currency, fetch_method, adapter_key,
+           case when fetch_method = 'manual' then 'manual'::public.fx_source_status else 'disconnected'::public.fx_source_status end,
+           reliability_score, refresh_interval_minutes, case when code like 'bcv_usd_x%' then 1800 else stale_after_minutes end,
+           terms_verified, docs_url, display_order, notes
+      from public.exchange_sources where code ~ '_x[0-9a-f]{4}$'`);
+  await db.query("set local session_replication_role = replica");
+  await db.query("delete from public.daily_fx_reports");
+  await db.query("set local session_replication_role = origin");
+  await db.query(`update public.platform_settings set value = '{"EUR": {"source": "bcv_eur", "margin_percent": 3}, "USD": {"source": "bcv_usd", "margin_percent": 3}, "scenarios": [2, 3, 5]}' where key = 'rate_proposal'`);
+  await db.query("update public.platform_settings set value = 'false' where key = 'publication_four_eyes'");
+}
+
 const asService = async <T>(db: pg.PoolClient, fn: () => Promise<T>) => {
   await db.query("set local role service_role");
   try {
@@ -26,6 +46,7 @@ const asService = async <T>(db: pg.PoolClient, fn: () => Promise<T>) => {
 describe("FX CONTROL: observaciones manuales e histórico", () => {
   it("registra la carga con su autor, consolida el día y exige confirmar saltos grandes", () =>
     inRollback(pool, async (db) => {
+      await isolate(db);
       const fin = await staff(db, "finance_admin");
       await record(db, fin, "bcv_usd", "100", "now() - interval '2 hours'");
       await record(db, fin, "bcv_usd", "104", "now() - interval '1 hour'");
@@ -52,6 +73,7 @@ describe("FX CONTROL: observaciones manuales e histórico", () => {
 
   it("valida permisos, fechas, fuente habilitada y nota en fuentes automáticas", () =>
     inRollback(pool, async (db) => {
+      await isolate(db);
       const ops = await staff(db, "operations_admin"); // fx.read sin fx.manage
       const fin = await staff(db, "finance_admin");
       await expectError(record(db, ops, "bcv_usd", "100"), /fx\.manage/);
@@ -70,6 +92,7 @@ describe("FX CONTROL: observaciones manuales e histórico", () => {
 
   it("las observaciones son inmutables y el personal sin MFA no ve nada a través del resumen", () =>
     inRollback(pool, async (db) => {
+      await isolate(db);
       const fin = await staff(db, "finance_admin");
       const id = await record(db, fin, "bcv_eur", "110");
       await expectError(db.query("update public.exchange_rate_observations set value = 1 where id = $1", [id]), /inmutable|no se puede|not allowed|prohib/i);
@@ -83,6 +106,7 @@ describe("FX CONTROL: observaciones manuales e histórico", () => {
 describe("Consultas automáticas (servidor)", () => {
   it("solo fuentes verificadas y habilitadas; un fallo no toma el valor de otra fuente", () =>
     inRollback(pool, async (db) => {
+      await isolate(db);
       const due = await asService(db, async () => (await db.query("select code from public.system_fx_due_sources()")).rows.map((r) => r.code));
       expect(due).toEqual(["ecb_eur_usd"]); // las demás son manuales
 
@@ -116,6 +140,7 @@ describe("Consultas automáticas (servidor)", () => {
 
   it("las funciones de sistema no son invocables por usuarios autenticados", () =>
     inRollback(pool, async (db) => {
+      await isolate(db);
       const fin = await staff(db, "super_admin");
       for (const sql of [
         "select public.system_record_fx_fetch('ecb_eur_usd', true, 1.1, now(), null, null, null)",
@@ -131,6 +156,7 @@ describe("Consultas automáticas (servidor)", () => {
 describe("Informe diario", () => {
   it("propone tasas con la referencia fresca, sin activarlas, y es idempotente por fecha", () =>
     inRollback(pool, async (db) => {
+      await isolate(db);
       const fin = await staff(db, "finance_admin");
       await activeRate(db, fin, "95", "USD", "100");
       await record(db, fin, "bcv_usd", "100");
@@ -163,6 +189,7 @@ describe("Informe diario", () => {
 
   it("referencia antigua: no propone tasa y lo avisa", () =>
     inRollback(pool, async (db) => {
+      await isolate(db);
       const fin = await staff(db, "finance_admin");
       await record(db, fin, "bcv_usd", "100", "now() - interval '3 days'");
       const summary = await asUser(db, fin, async () => {
@@ -176,6 +203,7 @@ describe("Informe diario", () => {
 
   it("permisos: solo reports.manage genera; destinatarios validados", () =>
     inRollback(pool, async (db) => {
+      await isolate(db);
       const ops = await staff(db, "operations_admin");
       const fin = await staff(db, "finance_admin");
       await expectError(asUser(db, ops, () => db.query("select public.admin_generate_daily_report(current_date)"), S), /reports\.manage/);
@@ -187,6 +215,7 @@ describe("Informe diario", () => {
 
   it("programador: no antes de las 08:00 locales, y una sola vez", () =>
     inRollback(pool, async (db) => {
+      await isolate(db);
       const due = await asService(db, async () => (await db.query("select public.system_daily_report_due() d")).rows[0].d);
       const localHour = Number((await db.query("select extract(hour from now() at time zone 'Europe/Madrid') h")).rows[0].h);
       if (localHour < 8) expect(due).toBeNull();
@@ -202,6 +231,7 @@ describe("Informe diario", () => {
 describe("Public Rate Sharing", () => {
   it("se construye con datos reales, exige aprobación y solo muestra lo autorizado", () =>
     inRollback(pool, async (db) => {
+      await isolate(db);
       const fin = await staff(db, "finance_admin");
       const ops = await staff(db, "operations_admin");
       await activeRate(db, fin, "48", "EUR", "50");
@@ -241,6 +271,7 @@ describe("Public Rate Sharing", () => {
 
   it("doble control opcional y caducidad", () =>
     inRollback(pool, async (db) => {
+      await isolate(db);
       const fin = await staff(db, "finance_admin");
       const sup = await staff(db, "super_admin");
       await activeRate(db, fin, "48", "EUR", "50");
@@ -257,6 +288,7 @@ describe("Public Rate Sharing", () => {
 
   it("un cliente no ve publicaciones, informes ni observaciones", () =>
     inRollback(pool, async (db) => {
+      await isolate(db);
       const client = await createAuthUser(db);
       const fin = await staff(db, "finance_admin");
       await record(db, fin, "bcv_usd", "100");
