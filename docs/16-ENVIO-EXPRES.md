@@ -46,8 +46,7 @@ en `/cuenta/expres` y en `/legal#envio-expres`. Lo que hace el sistema coincide 
 - La selfie se borra de Storage en cuanto el personal aprueba o rechaza la verificación
   (queda anotado que existió y cuándo se borró). Se aplica a todos los clientes, no solo exprés.
 - No se pide dirección postal.
-- **Pendiente de aprobar**: el aviso no menciona el identificador de dispositivo (cookie
-  aleatoria con fines antifraude). Hay una propuesta de frase en el informe.
+- El aviso menciona el identificador aleatorio de dispositivo (antifraude), aprobado el 11/12/2026.
 
 ## Pantallas
 
