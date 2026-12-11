@@ -1,13 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": ["cdg1"],
+  "regions": [
+    "cdg1"
+  ],
   "schedules": {
     "maintenance": {
-      "schedule": "* * * * *",
+      "schedule": "*/15 * * * *",
       "path": "/api/cron/maintenance",
       "requestMethod": "GET",
-      "timezone": "Europe/Madrid"
+      "timezone": "Europe/Madrid",
+      "jitter": 15
     }
   }
 }

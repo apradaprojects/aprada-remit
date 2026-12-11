@@ -73,7 +73,7 @@ Nunca compartir claves entre entornos.
    ```bash
    node --env-file=.env.production.local scripts/check-env.mjs
    ```
-3. **Tarea programada**: `vercel.json` ya declara la *Schedule* `maintenance` (cada minuto, `GET /api/cron/maintenance`). Vercel envía `Authorization: Bearer $CRON_SECRET`; la ruta rechaza cualquier otra llamada (401). En Hobby solo se permite cada 15 min, por eso se requiere Pro. Qué hace cada ejecución: activar tasas programadas, caducar cotizaciones y órdenes impagadas, caducar publicaciones, marcar fuentes FX desactualizadas, consultar el BCE, generar/enviar el informe de las 08:00 (Madrid) y limpiar contadores del límite de peticiones.
+3. **Tarea programada**: `vercel.json` declara la *Schedule* `maintenance` (`GET /api/cron/maintenance`). En la demo (plan Hobby) va cada 15 min; **en producción (Pro) cambiar a `"* * * * *"` y quitar `jitter`**. Vercel envía `Authorization: Bearer $CRON_SECRET`; la ruta rechaza cualquier otra llamada (401). En Hobby solo se permite cada 15 min, por eso se requiere Pro. Qué hace cada ejecución: activar tasas programadas, caducar cotizaciones y órdenes impagadas, caducar publicaciones, marcar fuentes FX desactualizadas, consultar el BCE, generar/enviar el informe de las 08:00 (Madrid) y limpiar contadores del límite de peticiones.
 4. **Firewall de Vercel**: activar la protección gestionada y una regla de límite para `/login`, `/registro` y `/api/*` (además del límite en BD).
 5. **Dominio**: añadir `app.<dominio>` en Vercel y crear el registro DNS indicado. HSTS ya se envía con `preload`; no enviar el dominio a la lista *preload* hasta estar seguros de que todo el dominio irá siempre por HTTPS.
 
