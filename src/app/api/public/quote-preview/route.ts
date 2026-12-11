@@ -1,15 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { computeQuote } from "@/lib/money";
-import { createMemoryRateLimiter } from "@/lib/rate-limit";
+import { ipFrom } from "@/lib/client-ip";
+import { LIMITS, rateLimit } from "@/lib/rate-limit-server";
 import { getActiveCommercialRate, getQuoteValiditySeconds } from "@/modules/rates/active-rate";
 
 /**
  * Vista previa pública de la calculadora. NO crea cotización (eso exige cuenta: Fase 2).
  * Todos los valores proceden de la configuración del servidor.
  */
-const limiter = createMemoryRateLimiter(120, 60_000);
-
 const querySchema = z.object({
   currency: z.enum(["EUR", "USD"]),
   amount: z
@@ -18,8 +17,7 @@ const querySchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  const rl = limiter.check(`preview:${ip}`);
+  const rl = await rateLimit("preview", ipFrom(request.headers), ...LIMITS.preview);
   if (!rl.allowed) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } });
   }

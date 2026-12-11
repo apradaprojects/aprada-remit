@@ -1,10 +1,10 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { authLimiter } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/client-ip";
+import { LIMITS, rateLimit } from "@/lib/rate-limit-server";
 import { publicEnv } from "@/lib/env";
 import type { ActionState } from "@/components/form/action-state";
 
@@ -14,8 +14,12 @@ const GENERIC = "Si el correo está registrado, recibirás un enlace para restab
 export async function requestRecoveryAction(_: ActionState, formData: FormData): Promise<ActionState> {
   const email = z.email().max(254).safeParse(String(formData.get("email") ?? "").trim().toLowerCase());
   if (!email.success) return { fieldErrors: { email: "Correo no válido." }, values: { email: String(formData.get("email") ?? "") } };
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  if (!authLimiter.check(`recover:${ip}`).allowed || !authLimiter.check(`recover:${email.data}`).allowed) {
+  const ip = await clientIp();
+  const [byIp, byEmail] = await Promise.all([
+    rateLimit("recover", `ip:${ip}`, ...LIMITS.recover),
+    rateLimit("recover", `email:${email.data}`, ...LIMITS.recover),
+  ]);
+  if (!byIp.allowed || !byEmail.allowed) {
     return { ok: GENERIC };
   }
   const supabase = await createClient();

@@ -6,7 +6,9 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ipFrom } from "@/lib/client-ip";
 import { isDemo } from "@/lib/env";
+import { LIMITS, rateLimit } from "@/lib/rate-limit-server";
 import { createSystemClient } from "@/lib/supabase/admin";
 import { serverEnv } from "@/lib/server-env";
 import { fmtDateTime, fmtRate } from "@/modules/reports/summary";
@@ -32,7 +34,9 @@ type Publication = {
 const load = cache(async (slug: string): Promise<Publication | null> => {
   if (!/^[0-9a-f]{18}$/.test(slug)) return null;
   const h = await headers();
-  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "desconocida";
+  const ip = ipFrom(h);
+  // Protege la BD frente a recorridos masivos (el slug tiene 72 bits: no es adivinable)
+  if (!(await rateLimit("public_view", ip, ...LIMITS.publicView)).allowed) return null;
   const key = serverEnv().PUBLIC_VIEW_HASH_KEY ?? serverEnv().FIELD_HASH_KEY;
   const ipHash = createHmac("sha256", key).update(`view:${ip}`).digest("hex").slice(0, 32);
   const { data, error } = await createSystemClient().rpc("system_view_publication", {

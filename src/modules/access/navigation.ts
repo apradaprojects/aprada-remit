@@ -21,6 +21,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin/contabilidad", label: "Contabilidad", icon: "BookOpen", permission: "ledger.read", phase: 4, group: "finanzas" },
   { href: "/admin/informes", label: "Informe diario", icon: "FileText", permission: "reports.read", phase: 5, group: "finanzas" },
   { href: "/admin/publicaciones", label: "Public Rate Sharing", icon: "Share2", permission: "publications.read", phase: 5, group: "finanzas" },
+  { href: "/admin/riesgo", label: "Alertas de riesgo", icon: "ShieldAlert", permission: "risk.read", phase: 6, group: "control" },
   { href: "/admin/equipo", label: "Equipo y roles", icon: "ShieldCheck", permission: "staff.read", phase: 1, group: "control" },
   { href: "/admin/auditoria", label: "Auditoría", icon: "ScrollText", permission: "audit.read", phase: 1, group: "control" },
 ];

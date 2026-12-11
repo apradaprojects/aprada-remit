@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createSystemClient } from "@/lib/supabase/admin";
-import { createMemoryRateLimiter } from "@/lib/rate-limit";
+import { LIMITS, rateLimit } from "@/lib/rate-limit-server";
 import { readUpload, UUID } from "@/modules/orders/files";
 import { rpcErrorMessage } from "@/modules/security/rpc-error";
 
@@ -13,7 +13,6 @@ import { rpcErrorMessage } from "@/modules/security/rpc-error";
  * cliente (la BD vuelve a comprobar estado, plazo, límite y duplicados). Si la BD
  * lo rechaza, el fichero se elimina: no quedan ficheros huérfanos.
  */
-const limiter = createMemoryRateLimiter(20, 60 * 60_000);
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,7 +21,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub as string | undefined;
   if (!userId) return NextResponse.json({ error: "Sesión no válida." }, { status: 401 });
-  if (!limiter.check(`proof:${userId}`).allowed) {
+  if (!(await rateLimit("proof_upload", userId, ...LIMITS.proofUpload)).allowed) {
     return NextResponse.json({ error: "Demasiadas subidas. Inténtalo más tarde." }, { status: 429 });
   }
   const { data: order } = await supabase.from("remittance_orders").select("id, user_id, status").eq("id", id).maybeSingle();

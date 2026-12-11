@@ -43,8 +43,9 @@ returns trigger language plpgsql security definer set search_path = '' as $$
 declare
   v_date date;
 begin
-  -- Serializa observaciones concurrentes de la misma fuente
-  perform 1 from public.exchange_sources where id = new.source_id for update;
+  -- Serializa observaciones concurrentes de la misma fuente. FOR NO KEY UPDATE es compatible
+  -- con el bloqueo KEY SHARE de la clave ajena de la inserción (evita interbloqueos).
+  perform 1 from public.exchange_sources where id = new.source_id for no key update;
 
   if new.outcome = 'ok' then
     v_date := (new.observed_at at time zone 'Europe/Madrid')::date;
@@ -110,7 +111,8 @@ declare
   v_id bigint;
 begin
   perform app.require_staff('fx.manage');
-  select * into v_src from public.exchange_sources where code = p_source_code;
+  -- Bloqueo de la fuente: la comprobación de salto se hace contra el último dato real
+  select * into v_src from public.exchange_sources where code = p_source_code for no key update;
   if not found then
     raise exception 'Fuente inexistente.' using errcode = 'P0001';
   end if;
@@ -210,7 +212,7 @@ declare
   v_ok boolean := coalesce(p_ok, false);
   v_error text := p_error;
 begin
-  select * into v_src from public.exchange_sources where code = p_source_code;
+  select * into v_src from public.exchange_sources where code = p_source_code for no key update;
   if not found or v_src.fetch_method = 'manual' then
     raise exception 'Fuente no automatizable: %', p_source_code using errcode = 'P0001';
   end if;

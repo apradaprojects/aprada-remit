@@ -9,8 +9,19 @@ export const getCurrentUser = cache(async () => {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims?.sub) return null;
-  return { id: data.claims.sub as string, email: (data.claims.email as string | undefined) ?? null, aal: data.claims.aal };
+  const amr = (data.claims.amr as { method: string; timestamp: number }[] | undefined) ?? [];
+  const mfaAt = amr.filter((m) => m.method === "totp" || m.method === "mfa/totp").reduce((a, m) => Math.max(a, m.timestamp), 0);
+  return { id: data.claims.sub as string, email: (data.claims.email as string | undefined) ?? null, aal: data.claims.aal, mfaAt: mfaAt || null };
 });
+
+/** El personal repite el segundo factor cada 12 h aunque la sesión siga abierta. */
+export const STAFF_MFA_MAX_AGE_HOURS = 12;
+
+export async function staffMfaFresh(): Promise<boolean> {
+  const user = await getCurrentUser();
+  if (!user?.mfaAt) return false;
+  return Date.now() - user.mfaAt * 1000 < STAFF_MFA_MAX_AGE_HOURS * 3600_000;
+}
 
 export const getAccess = cache(async (): Promise<AccessInfo | null> => {
   const user = await getCurrentUser();
@@ -43,6 +54,7 @@ export async function requireStaff(permission?: Permission) {
   if (!access) redirect("/login?next=/admin");
   if (!access.isStaff) redirect("/cuenta");
   if (access.aal !== "aal2") redirect("/admin/mfa");
+  if (!(await staffMfaFresh())) redirect("/admin/mfa?reverificar=1");
   if (permission && !access.permissions.includes(permission)) redirect("/admin?denied=1");
   return access;
 }

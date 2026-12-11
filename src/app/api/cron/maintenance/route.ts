@@ -24,14 +24,15 @@ function authorized(request: NextRequest): boolean {
 export async function GET(request: NextRequest) {
   if (!authorized(request)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const db = createSystemClient();
-  const [rates, quotes, orders, pubs, stale] = await Promise.all([
+  const [rates, quotes, orders, pubs, stale, limits] = await Promise.all([
     db.rpc("run_activate_due_rates"),
     db.rpc("run_expire_quotes"),
     db.rpc("run_expire_unpaid_orders"),
     db.rpc("run_expire_publications"),
     db.rpc("run_fx_mark_stale"),
+    db.rpc("run_rate_limit_cleanup"),
   ]);
-  const failed = rates.error ?? quotes.error ?? orders.error ?? pubs.error ?? stale.error;
+  const failed = rates.error ?? quotes.error ?? orders.error ?? pubs.error ?? stale.error ?? limits.error;
   if (failed) return NextResponse.json({ ok: false, error: failed.message }, { status: 500 });
   // Tareas con red: un fallo se registra en su tabla y no bloquea el resto
   const fx = await runDueFxSources(db).catch((e: Error) => [{ code: "*", ok: false, error: e.message }]);

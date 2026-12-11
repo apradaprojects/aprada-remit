@@ -1,10 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { authLimiter } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/client-ip";
+import { LIMITS, rateLimit } from "@/lib/rate-limit-server";
+import { safeInternalPath } from "@/lib/safe-path";
 import { getDictionary } from "@/lib/i18n";
 import { publicEnv } from "@/lib/env";
 
@@ -18,14 +19,9 @@ export type FormState = {
 
 const TERMS_VERSION = "2026-12-demo";
 
-async function clientIp() {
-  return (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-}
-
 /** Solo rutas internas para evitar redirecciones abiertas */
 function safeNext(value: FormDataEntryValue | null): string | null {
-  const v = typeof value === "string" ? value : "";
-  return v.startsWith("/") && !v.startsWith("//") ? v : null;
+  return safeInternalPath(value);
 }
 
 const loginSchema = z.object({
@@ -40,8 +36,11 @@ export async function loginAction(_: FormState, formData: FormData): Promise<For
   if (!parsed.success) return { error: t.auth.invalidCredentials, values };
 
   const ip = await clientIp();
-  const rl = authLimiter.check(`login:${ip}:${parsed.data.email.toLowerCase()}`);
-  if (!rl.allowed) return { error: t.auth.tooManyAttempts, values };
+  const [byAccount, byIp] = await Promise.all([
+    rateLimit("login", `${ip}:${parsed.data.email}`, ...LIMITS.login),
+    rateLimit("login", `ip:${ip}`, ...LIMITS.loginIp),
+  ]);
+  if (!byAccount.allowed || !byIp.allowed) return { error: t.auth.tooManyAttempts, values };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -100,7 +99,7 @@ export async function registerAction(_: FormState, formData: FormData): Promise<
   }
 
   const ip = await clientIp();
-  if (!authLimiter.check(`register:${ip}`).allowed) return { error: t.auth.tooManyAttempts, values };
+  if (!(await rateLimit("register", ip, ...LIMITS.register)).allowed) return { error: t.auth.tooManyAttempts, values };
 
   const d = parsed.data;
   const supabase = await createClient();

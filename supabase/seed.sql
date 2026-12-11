@@ -48,6 +48,8 @@ insert into public.admin_permissions (code, module, description) values
   ('publications.approve',      'publications',  'Aprobar y desactivar publicaciones'),
   ('incidents.read',            'incidents',     'Ver incidencias'),
   ('incidents.manage',          'incidents',     'Gestionar incidencias'),
+  ('risk.read',                 'risk',          'Ver alertas de riesgo y fraude'),
+  ('risk.manage',               'risk',          'Revisar alertas de riesgo (descartar o confirmar)'),
   ('audit.read',                'audit',         'Ver el registro de auditoría'),
   ('staff.read',                'staff',         'Ver el personal y sus roles'),
   ('staff.manage',              'staff',         'Asignar y revocar roles'),
@@ -64,12 +66,13 @@ join public.admin_permissions p on (
   or (r.code = 'operations_admin' and p.code in (
         'dashboard.read', 'orders.read', 'orders.manage', 'orders.approve_payout', 'clients.read',
         'kyc.review', 'beneficiaries.read', 'beneficiaries.manage', 'fx.read', 'rates.read',
-        'treasury.read', 'incidents.read', 'incidents.manage', 'publications.read', 'reports.read'))
+        'treasury.read', 'incidents.read', 'incidents.manage', 'publications.read', 'reports.read',
+        'risk.read', 'risk.manage'))
   or (r.code = 'finance_admin' and p.code in (
         'dashboard.read', 'orders.read', 'clients.read', 'fx.read', 'fx.manage', 'rates.read',
         'rates.manage', 'rates.activate', 'treasury.read', 'treasury.manage', 'ledger.read',
         'ledger.adjust', 'reports.read', 'reports.manage', 'publications.read',
-        'publications.manage', 'publications.approve', 'incidents.read'))
+        'publications.manage', 'publications.approve', 'incidents.read', 'risk.read'))
 )
 on conflict do nothing;
 

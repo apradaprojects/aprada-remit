@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createSystemClient } from "@/lib/supabase/admin";
-import { createMemoryRateLimiter } from "@/lib/rate-limit";
+import { LIMITS, rateLimit } from "@/lib/rate-limit-server";
 import { KYC_FILE_KINDS, MAX_UPLOAD_BYTES, sniffUpload } from "@/modules/kyc/files";
 
 /**
@@ -11,7 +11,6 @@ import { KYC_FILE_KINDS, MAX_UPLOAD_BYTES, sniffUpload } from "@/modules/kyc/fil
  * el servidor valida sesión, estado KYC, tamaño y tipo REAL del fichero (firma),
  * y lo guarda en el bucket privado con un nombre aleatorio bajo la carpeta del usuario.
  */
-const limiter = createMemoryRateLimiter(20, 60 * 60_000);
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
@@ -19,7 +18,7 @@ export async function POST(request: NextRequest) {
   const userId = claims?.claims?.sub as string | undefined;
   if (!userId) return NextResponse.json({ error: "Sesión no válida." }, { status: 401 });
 
-  const rl = limiter.check(`kyc-upload:${userId}`);
+  const rl = await rateLimit("kyc_upload", userId, ...LIMITS.kycUpload);
   if (!rl.allowed) return NextResponse.json({ error: "Demasiadas subidas. Inténtalo más tarde." }, { status: 429 });
 
   const { data: account } = await supabase.from("users").select("account_type, status, kyc_status").eq("id", userId).single();

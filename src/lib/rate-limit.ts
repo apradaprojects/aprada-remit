@@ -1,6 +1,7 @@
 /**
- * Limitador de ventana deslizante en memoria. Suficiente para DEMO y una sola instancia.
- * En producción sustituir por un almacén compartido (Redis/Upstash) manteniendo la interfaz.
+ * Limitador de ventana deslizante en memoria (una instancia). Desde la Fase 6 la aplicación
+ * usa el limitador compartido en Postgres (rate-limit-server.ts); este queda como respaldo
+ * si la BD no responde.
  */
 export interface RateLimiter {
   check(key: string): { allowed: boolean; remaining: number; retryAfterSeconds: number };
@@ -23,6 +24,3 @@ export function createMemoryRateLimiter(limit: number, windowMs: number): RateLi
     },
   };
 }
-
-// Límites compartidos por la aplicación
-export const authLimiter = createMemoryRateLimiter(10, 15 * 60 * 1000); // 10 intentos / 15 min

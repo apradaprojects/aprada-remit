@@ -11,6 +11,7 @@ import { MOVEMENT_LABELS } from "@/modules/treasury/labels";
 import { formatMadrid, serverNowMs, toMadridLocalInput } from "@/lib/time";
 import { requireStaff } from "@/modules/access/guards";
 import { can } from "@/modules/access/permissions";
+import { RISK_RULES, RISK_SEVERITY, RISK_STATUS } from "@/modules/risk/labels";
 import { describeSnapshot, type BeneficiarySnapshot, type PaymentInstructions } from "@/modules/orders/display";
 import { nextStatuses, statusBadge, statusPermission, type OrderStatus } from "@/modules/orders/status";
 import { TransitionPanel } from "./transition-panel";
@@ -47,7 +48,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
     return a.account_type === "client" ? `Cliente (${a.email})` : a.email;
   };
   const client = actors?.find((x) => x.id === o.user_id);
-  const [{ data: movements }, { data: reservation }, { data: profit }, { data: incidents }] = await Promise.all([
+  const [{ data: movements }, { data: reservation }, { data: profit }, { data: incidents }, { data: risks }] = await Promise.all([
     can(access, "treasury.read")
       ? supabase.from("treasury_movements").select("id, kind, direction, amount, currency, occurred_at").eq("order_id", o.id).order("occurred_at")
       : Promise.resolve({ data: null }),
@@ -60,7 +61,11 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
     can(access, "incidents.read")
       ? supabase.from("incidents").select("id, reference, title, status").eq("order_id", o.id)
       : Promise.resolve({ data: null }),
+    can(access, "risk.read")
+      ? supabase.from("risk_alerts").select("id, reference, rule, severity, status, summary").or(`order_id.eq.${o.id},and(order_id.is.null,user_id.eq.${o.user_id})`).order("created_at")
+      : Promise.resolve({ data: null }),
   ]);
+  const riskHold = (risks ?? []).find((r) => r.severity === "high" && r.status !== "dismissed");
 
   const status = o.status as OrderStatus;
   const badge = statusBadge(status);
@@ -196,6 +201,21 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                     <Row k="Beneficio" v={formatMoney(profit.net_profit, cur)} />
                   </dl>
                 )}
+              </CardContent>
+            </Card>
+          )}
+          {risks && risks.length > 0 && (
+            <Card data-testid="order-risk" className={riskHold ? "border-destructive/50" : ""}>
+              <CardHeader><CardTitle className="text-base">Alertas de riesgo</CardTitle></CardHeader>
+              <CardContent className="space-y-2 text-sm">
+                {riskHold && <p className="font-medium text-destructive">Pago bloqueado hasta revisar la alerta {riskHold.reference}.</p>}
+                {risks.map((r) => (
+                  <p key={r.id}>
+                    <Badge variant={RISK_SEVERITY[r.severity as keyof typeof RISK_SEVERITY].variant} className="mr-1">{RISK_SEVERITY[r.severity as keyof typeof RISK_SEVERITY].label}</Badge>
+                    {RISK_RULES[r.rule]?.label ?? r.rule} <span className="text-xs text-muted-foreground">({RISK_STATUS[r.status as keyof typeof RISK_STATUS].label})</span>
+                  </p>
+                ))}
+                <Link href="/admin/riesgo" className="text-navy-800 hover:underline">Revisar alertas</Link>
               </CardContent>
             </Card>
           )}

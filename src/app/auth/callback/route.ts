@@ -1,3 +1,4 @@
+import { safeInternalPath } from "@/lib/safe-path";
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
@@ -6,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const nextParam = searchParams.get("next") ?? "/cuenta";
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/cuenta";
+  const next = safeInternalPath(nextParam, "/cuenta")!;
   const supabase = await createClient();
 
   const code = searchParams.get("code");

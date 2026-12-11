@@ -2,7 +2,7 @@
 
 import {
   Activity, ArrowLeftRight, BookOpen, Contact, FileText, Landmark, LayoutDashboard, Percent,
-  ScrollText, Share2, ShieldCheck, TriangleAlert, Users, type LucideIcon,
+  ScrollText, Share2, ShieldAlert, ShieldCheck, TriangleAlert, Users, type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { NavLink } from "./nav-link";
@@ -11,7 +11,7 @@ import { NAV_GROUP_LABELS } from "@/modules/access/navigation";
 
 const ICONS: Record<string, LucideIcon> = {
   Activity, ArrowLeftRight, BookOpen, Contact, FileText, Landmark, LayoutDashboard, Percent,
-  ScrollText, Share2, ShieldCheck, TriangleAlert, Users,
+  ScrollText, Share2, ShieldAlert, ShieldCheck, TriangleAlert, Users,
 };
 
 export function AdminSidebar({ items }: { items: AdminNavItem[] }) {

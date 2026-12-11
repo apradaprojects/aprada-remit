@@ -27,6 +27,8 @@ export const PERMISSIONS = [
   "publications.read",
   "publications.manage",
   "publications.approve",
+  "risk.read",
+  "risk.manage",
   "incidents.read",
   "incidents.manage",
   "audit.read",

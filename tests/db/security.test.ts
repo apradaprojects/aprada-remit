@@ -66,8 +66,8 @@ describe("Row Level Security", () => {
     inRollback(pool, async (db) => {
       const s = await createAuthUser(db);
       await makeStaff(db, s.id, "finance_admin");
-      const aal1 = await asUser(db, s.id, async () => (await db.query("select count(*)::int c from public.exchange_sources")).rows[0].c);
-      const aal2 = await asUser(db, s.id, async () => (await db.query("select count(*)::int c from public.exchange_sources")).rows[0].c, { aal: "aal2" });
+      const aal1 = await asUser(db, s.id, async () => (await db.query("select count(*)::int c from public.exchange_sources where code !~ '^t_'")).rows[0].c);
+      const aal2 = await asUser(db, s.id, async () => (await db.query("select count(*)::int c from public.exchange_sources where code !~ '^t_'")).rows[0].c, { aal: "aal2" });
       expect(aal1).toBe(0);
       expect(aal2).toBe(11); // 10 fuentes iniciales + BCE (Fase 5)
     }));
