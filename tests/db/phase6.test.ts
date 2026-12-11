@@ -322,34 +322,37 @@ describe("Concurrencia ampliada", () => {
   });
 
   it("observaciones manuales simultáneas de la misma fuente: todas registradas y el histórico cuadra", async () => {
+    // Fuente real de carga manual (no se crean fuentes de prueba visibles en el Back Office)
+    const code = "dolarparalelo";
     const db = await pool.connect();
     let fin = "";
-    let src = 0;
     try {
+      await db.query("begin");
       fin = await staff(db, "finance_admin");
-      src = (await db.query(`insert into public.exchange_sources (code, name, kind, base_currency, fetch_method, adapter_key, status, is_enabled)
-        values ($1, 'Prueba concurrencia', 'aggregator', 'USD', 'manual', 'dolarparalelo', 'manual', true) returning id`, [`t_${randomUUID().slice(0, 8).replace(/-/g, "")}`])).rows[0].id;
+      await db.query("commit");
     } finally {
       db.release();
     }
-    const code = (await q("select code from public.exchange_sources where id = $1", [src]))[0].code;
+    const src = (await q("select id from public.exchange_sources where code = $1", [code]))[0].id;
+    const today = "(now() at time zone 'Europe/Madrid')::date";
+    const before = (await q(`select coalesce(sum(observation_count), 0)::int n from public.exchange_rate_history where source_id = $1 and rate_date = ${today}`, [src]))[0].n;
+    const last = Number((await q("select value from app.fx_latest($1)", [src]))[0]?.value ?? 100);
+    const values = [0, 1, 2, 3, 4].map((i) => Math.round(last * (1 + i / 1000) * 100) / 100);
     const rec = async (v: number) => {
       const c = await pool.connect();
       try {
         await c.query("begin");
         await c.query("set local role authenticated");
         await c.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: fin, role: "authenticated", aal: "aal2" })]);
-        await c.query("select public.admin_record_fx_observation($1, $2, now(), null, true)", [code, v]);
+        await c.query("select public.admin_record_fx_observation($1, $2, now(), 'Prueba de concurrencia', true)", [code, v]);
         await c.query("commit");
       } finally {
         c.release();
       }
     };
-    await Promise.all([100, 101, 102, 103, 104].map(rec));
-    const h = (await q("select sum(observation_count)::int n, max(max_value) mx, min(min_value) mn from public.exchange_rate_history where source_id = $1", [src]))[0];
-    expect(h.n).toBe(5);
-    expect(Number(h.mx)).toBe(104);
-    expect(Number(h.mn)).toBe(100);
-    await pool.query("update public.exchange_sources set is_enabled = false where id = $1", [src]);
+    await Promise.all(values.map(rec)); // sin interbloqueos
+    const after = (await q(`select observation_count n, close_value from public.exchange_rate_history where source_id = $1 and rate_date = ${today}`, [src]))[0];
+    expect(after.n).toBe(before + 5);
+    expect(values).toContain(Number(after.close_value));
   });
 });
