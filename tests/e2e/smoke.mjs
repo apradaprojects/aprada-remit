@@ -103,7 +103,12 @@ try {
   await page.locator("[role=alert]").first().waitFor();
   check("Registro rechaza contraseña débil", page.url().endsWith("/registro"));
   check("Tras el error se conservan los datos introducidos", (await page.inputValue("#email")) === clientEmail);
-  await page.fill("#password", "ClaveSegura2026");
+  // El formulario se re-renderiza tras el error: rellenar hasta que el valor se mantenga
+  await page.waitForTimeout(500);
+  for (let i = 0; i < 5 && (await page.inputValue("#password")) !== "ClaveSegura2026"; i++) {
+    await page.waitForTimeout(200);
+    await page.fill("#password", "ClaveSegura2026");
+  }
   await page.getByRole("button", { name: "Crear cuenta" }).click();
   await page.waitForURL("**/cuenta", { timeout: 15000 }).catch(async (e) => { await page.screenshot({ path: `${SHOTS}/debug-registro.png`, fullPage: true }); console.log(await page.locator("[role=alert]").allInnerTexts()); throw e; });
   await page.getByRole("heading", { name: "Hola, Lucía" }).waitFor();
