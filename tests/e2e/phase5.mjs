@@ -227,7 +227,8 @@ try {
   await act.getByRole("button", { name: "Desactivar" }).click();
   await act.getByLabel("Motivo de la desactivación").fill("Fin de la prueba E2E");
   await act.getByRole("button", { name: "Confirmar" }).click();
-  await admin.getByTestId("publications-table").locator('tbody tr[data-status="disabled"]').first().waitFor();
+  // Espera a que ESTA publicación deje de estar activa (puede haber otras desactivadas de antes)
+  await admin.waitForFunction(() => !document.querySelector('[data-testid=publications-table] tbody tr[data-status="active"]'));
   const gone = await visitor.goto(BASE + href);
   check("Desactivada: la página pública deja de existir (404)", gone?.status() === 404, String(gone?.status()));
   await anon.close();
