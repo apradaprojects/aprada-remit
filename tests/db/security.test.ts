@@ -69,7 +69,7 @@ describe("Row Level Security", () => {
       const aal1 = await asUser(db, s.id, async () => (await db.query("select count(*)::int c from public.exchange_sources")).rows[0].c);
       const aal2 = await asUser(db, s.id, async () => (await db.query("select count(*)::int c from public.exchange_sources")).rows[0].c, { aal: "aal2" });
       expect(aal1).toBe(0);
-      expect(aal2).toBe(10);
+      expect(aal2).toBe(11); // 10 fuentes iniciales + BCE (Fase 5)
     }));
 
   it("cada rol ve solo sus módulos: operaciones no ve contabilidad; auditor ve auditoría", () =>
