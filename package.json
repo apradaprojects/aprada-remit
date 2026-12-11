@@ -15,7 +15,9 @@
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "admin:create": "node --env-file=.env.local scripts/create-superadmin.mjs",
-    "pentest": "node --env-file=.env.local tests/security/pentest.mjs"
+    "pentest": "node --env-file=.env.local tests/security/pentest.mjs",
+    "check:env": "node scripts/check-env.mjs",
+    "backup": "bash scripts/backup.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

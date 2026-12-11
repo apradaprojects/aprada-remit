@@ -1,5 +1,5 @@
 /**
- * Catálogo de roles y permisos. Debe coincidir con supabase/seed.sql
+ * Catálogo de roles y permisos. Debe coincidir con supabase/seeds/01-base.sql
  * (una prueba de integración lo verifica contra la base de datos).
  */
 export const PERMISSIONS = [

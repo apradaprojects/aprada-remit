@@ -229,7 +229,7 @@ try {
   await act.getByRole("button", { name: "Confirmar" }).click();
   await admin.getByTestId("publications-table").locator('tbody tr[data-status="disabled"]').first().waitFor();
   const gone = await visitor.goto(BASE + href);
-  check("Desactivada: la página pública deja de existir (404)", gone.status() === 404);
+  check("Desactivada: la página pública deja de existir (404)", gone?.status() === 404, String(gone?.status()));
   await anon.close();
 
   // Fase 6: panel de alertas de riesgo (las E2E reutilizan cuentas, así que hay alertas)

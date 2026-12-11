@@ -54,7 +54,7 @@ Una única aplicación Next.js (App Router, TypeScript) con **módulos de domini
 | 5. Motor de tasas | `src/modules/fx` (adaptadores por fuente) + `src/modules/rates` (tasas comerciales) |
 | 6. Tesorería | `src/modules/treasury` + `liquidity_reservations`, `treasury_movements` |
 | 7. Notificaciones | `src/modules/notifications` (puerto `NotificationChannel`: in-app, email, WhatsApp futuro) |
-| 8. Base de datos | `supabase/migrations` (versionadas) + `supabase/seed.sql` |
+| 8. Base de datos | `supabase/migrations` (versionadas) + `supabase/seeds/01-base.sql` (+ `02-demo.sql` solo en local) |
 | 9. Auditoría | `audit_logs` + trigger genérico `audit.log_change()` + `src/modules/audit` |
 
 ### 2.4 Puertos y adaptadores para integraciones futuras
@@ -80,7 +80,8 @@ aprada-remit/
 ├── supabase/
 │   ├── config.jsonc              # Stack local (Auth con MFA TOTP, contraseñas fuertes)
 │   ├── migrations/               # Migraciones versionadas YYYYMMDDHHMMSS_nombre.sql
-│   ├── seed.sql                  # Roles, permisos, fuentes FX, ajustes (sin datos personales)
+│   ├── seeds/01-base.sql         # Roles, permisos, fuentes FX, ajustes (sin datos personales)
+│   ├── seeds/02-demo.sql         # Cuentas bancarias ficticias (SOLO demo/local)
 │   └── tests/                    # Pruebas SQL (RLS, inmutabilidad, restricciones)
 ├── src/
 │   ├── app/

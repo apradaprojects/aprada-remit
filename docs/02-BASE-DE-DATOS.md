@@ -17,7 +17,7 @@ PostgreSQL 17 (Supabase). 35 tablas en `public`, funciones auxiliares en el esqu
 | `20261210000900_rls_policies` | Privilegios, RLS, políticas por rol, RPC `admin_assign_role`, `admin_revoke_role`, `my_access` |
 | `20261210001000_storage` | Buckets privados `payment-proofs`, `payout-proofs`, `kyc-documents`, `fx-reports` y sus políticas |
 
-`supabase/seed.sql` carga solo datos de referencia: ajustes, 4 roles, 30 permisos y su matriz, 10 fuentes FX, 22 bancos venezolanos y el plan de cuentas.
+`supabase/seeds/01-base.sql` (+ `02-demo.sql` solo en local) carga solo datos de referencia: ajustes, 4 roles, 30 permisos y su matriz, 10 fuentes FX, 22 bancos venezolanos y el plan de cuentas.
 
 > Correspondencia con la lista pedida: `users`, `user_profiles`, `beneficiaries`, `beneficiary_accounts`, `identity_verifications`, `exchange_sources`, `exchange_rate_observations`, `exchange_rate_history`, `commercial_rates`, `quotes`, `remittance_orders`, `payment_proofs`, `payout_proofs`, `bank_accounts`, `treasury_movements`, `liquidity_reservations`, `ledger_entries`, `commissions`, `fees`, `notifications`, `daily_fx_reports`, `public_rate_publications`, `audit_logs`, `incidents`, `admin_roles`, `admin_permissions` — todas existen. Añadidas: `platform_settings`, `ve_banks`, `admin_role_permissions`, `staff_role_assignments`, `order_status_history`, `idempotency_keys`, `ledger_accounts`, `ledger_transactions`, `public_rate_publication_views`.
 
