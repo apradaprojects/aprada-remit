@@ -78,7 +78,7 @@ try {
 
   await admin.goto(BASE + "/admin/tasas");
   await admin.getByRole("heading", { name: "Tasas comerciales APRADA" }).waitFor();
-  const hadActiveEur = (await sys.from("commercial_rates").select("id").eq("source_currency", "EUR").eq("status", "active")).data?.length > 0;
+  const hadActiveEur = (await sys.from("commercial_rates").select("id").eq("source_currency", "EUR").eq("payout_currency", "VES").eq("status", "active")).data?.length > 0;
 
   // Comisión EUR
   const feeName = `E2E EUR ${Date.now()}`;
@@ -108,7 +108,7 @@ try {
   check("Escenarios 100/500/1000 calculados antes de guardar", /5\.?674,50/.test(scen) && /28\.?721,70/.test(scen) && /57\.?530,70/.test(scen), scen.replace(/\s+/g, " "));
   await admin.getByRole("button", { name: "Crear tasa en borrador" }).click();
   await admin.getByText("Tasa creada en borrador.").waitFor();
-  const { data: draft } = await sys.from("commercial_rates").select("id, rate, margin_percent, status").eq("source_currency", "EUR").order("created_at", { ascending: false }).limit(1).single();
+  const { data: draft } = await sys.from("commercial_rates").select("id, rate, margin_percent, status").eq("source_currency", "EUR").eq("payout_currency", "VES").order("created_at", { ascending: false }).limit(1).single();
   check("BD: tasa en borrador = 60 × (1 − 3 %) = 58,2", draft.status === "draft" && Number(draft.rate) === 58.2, `${draft.rate}`);
 
   await admin.goto(BASE + "/admin/tasas");
@@ -137,7 +137,7 @@ try {
   await admin.fill("#rate-rate", "52.75");
   await admin.getByRole("button", { name: "Crear tasa en borrador" }).click();
   await admin.getByText("Tasa creada en borrador.").waitFor();
-  const { data: usdDraft } = await sys.from("commercial_rates").select("id").eq("source_currency", "USD").eq("status", "draft").order("created_at", { ascending: false }).limit(1).single();
+  const { data: usdDraft } = await sys.from("commercial_rates").select("id").eq("source_currency", "USD").eq("payout_currency", "VES").eq("status", "draft").order("created_at", { ascending: false }).limit(1).single();
   await admin.goto(BASE + "/admin/tasas");
   const usdRow = admin.locator(`tr[data-rate-id="${usdDraft.id}"]`);
   await usdRow.getByRole("button", { name: "Programar" }).click();

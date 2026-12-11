@@ -2,9 +2,12 @@ import "server-only";
 import { createSystemClient } from "@/lib/supabase/admin";
 import type { FeeSchedule, SourceCurrency } from "@/lib/money";
 
+export type PayoutCurrency = "VES" | "USDT";
+
 export interface ActiveCommercialRate {
   id: string;
   currency: SourceCurrency;
+  payoutCurrency: PayoutCurrency;
   rate: string;
   activatedAt: string;
   fee: FeeSchedule & { id: string };
@@ -14,12 +17,16 @@ export interface ActiveCommercialRate {
  * Tasa comercial activa para una moneda (o null). Lee con el cliente de sistema
  * y devuelve solo campos publicables: NUNCA margen ni tasa de referencia.
  */
-export async function getActiveCommercialRate(currency: SourceCurrency): Promise<ActiveCommercialRate | null> {
+export async function getActiveCommercialRate(
+  currency: SourceCurrency,
+  payoutCurrency: PayoutCurrency = "VES",
+): Promise<ActiveCommercialRate | null> {
   const supabase = createSystemClient();
   const { data, error } = await supabase
     .from("commercial_rates")
     .select("id, source_currency, rate, activated_at, fees!inner(id, fixed_amount, percent, min_fee, max_fee, min_send_amount, max_send_amount)")
     .eq("source_currency", currency)
+    .eq("payout_currency", payoutCurrency)
     .eq("status", "active")
     .maybeSingle();
   if (error) throw new Error(`No se pudo leer la tasa activa: ${error.message}`);
@@ -36,6 +43,7 @@ export async function getActiveCommercialRate(currency: SourceCurrency): Promise
   return {
     id: data.id,
     currency: data.source_currency as SourceCurrency,
+    payoutCurrency,
     rate: String(data.rate),
     activatedAt: data.activated_at as string,
     fee: {

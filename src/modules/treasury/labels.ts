@@ -13,7 +13,7 @@ export const MOVEMENT_LABELS: Record<string, string> = {
 
 export const PURPOSE_LABELS: Record<string, string> = {
   collection: "Cobro a clientes",
-  payout: "Pagos VES",
+  payout: "Pagos a beneficiarios",
   liquidity: "Liquidez",
   operating: "Operativa",
 };

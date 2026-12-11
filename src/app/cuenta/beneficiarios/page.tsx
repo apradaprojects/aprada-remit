@@ -14,7 +14,7 @@ export default async function BeneficiariesPage({ searchParams }: { searchParams
   const [{ data: rows }, { data: banks }] = await Promise.all([
     supabase
       .from("beneficiaries")
-      .select("id, first_name, last_name, alias, document_type, document_last4, is_archived, beneficiary_accounts(payout_method, bank_code, account_type, account_last4, pago_movil_phone, is_current, version)")
+      .select("id, first_name, last_name, alias, document_type, document_last4, is_archived, beneficiary_accounts(payout_method, bank_code, account_type, account_last4, pago_movil_phone, crypto_network, wallet_address_hint, is_current, version)")
       .eq("is_archived", showArchived)
       .order("created_at", { ascending: false }),
     supabase.from("ve_banks").select("code, name"),

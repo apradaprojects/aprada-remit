@@ -27,3 +27,15 @@ export function openIdentifier(enc: string | null | undefined): string | null {
   if (!enc) return null;
   return decryptField(enc, serverEnv().FIELD_ENCRYPTION_KEY);
 }
+
+/**
+ * Cifra una dirección de wallet tal cual (Base58 distingue mayúsculas: no se normaliza el texto cifrado).
+ * El HMAC se calcula sobre la forma normalizada para detectar la misma wallet en otros beneficiarios.
+ */
+export function sealWallet(address: string): { enc: string; hash: string } {
+  const env = serverEnv();
+  return {
+    enc: encryptField(address, env.FIELD_ENCRYPTION_KEY),
+    hash: hashIdentifier(`wallet:${address.toLowerCase()}`, env.FIELD_HASH_KEY),
+  };
+}

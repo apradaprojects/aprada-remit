@@ -31,6 +31,10 @@ export function FeeForm() {
         <Label htmlFor="fee-currency">Moneda</Label>
         <NativeSelect id="fee-currency" name="currency" defaultValue={v.currency ?? "EUR"}><option>EUR</option><option>USD</option></NativeSelect>
       </div>
+      <div className="space-y-2">
+        <Label htmlFor="fee-payout">Recibe en</Label>
+        <NativeSelect id="fee-payout" name="payoutCurrency" defaultValue={v.payoutCurrency ?? "VES"}><option value="VES">VES (bolívares)</option><option value="USDT">USDT</option></NativeSelect>
+      </div>
       <TextField id="fee-fixed" name="fixedAmount" label="Fijo" inputMode="decimal" defaultValue={v.fixedAmount ?? "2"} error={e.fixedAmount} />
       <TextField id="fee-percent" name="percent" label="Porcentaje (%)" inputMode="decimal" defaultValue={v.percent ?? "1.5"} error={e.percent} />
       <TextField id="fee-min" name="minFee" label="Comisión mínima" inputMode="decimal" defaultValue={v.minFee ?? "3"} error={e.minFee} />
@@ -44,7 +48,7 @@ export function FeeForm() {
   );
 }
 
-export type FeeOption = FeeSchedule & { id: string; name: string; currency: "EUR" | "USD" };
+export type FeeOption = FeeSchedule & { id: string; name: string; currency: "EUR" | "USD"; payout: "VES" | "USDT" };
 export type SourceOption = { code: string; name: string; base: string };
 
 export function RateForm({ fees, sources, canCreate }: { fees: FeeOption[]; sources: SourceOption[]; canCreate: boolean }) {
@@ -56,7 +60,8 @@ export function RateForm({ fees, sources, canCreate }: { fees: FeeOption[]; sour
   const [rate, setRate] = useState(v.rate ?? "");
   const [ref, setRef] = useState(v.referenceRate ?? "");
   const [margin, setMargin] = useState(v.margin ?? "3");
-  const currencyFees = fees.filter((f) => f.currency === currency);
+  const [payout, setPayout] = useState<"VES" | "USDT">((v.payoutCurrency as "VES" | "USDT") ?? "VES");
+  const currencyFees = fees.filter((f) => f.currency === currency && f.payout === payout);
   const [feeId, setFeeId] = useState(v.feeId ?? currencyFees[0]?.id ?? "");
   const fee = currencyFees.find((f) => f.id === feeId) ?? currencyFees[0];
 
@@ -72,7 +77,7 @@ export function RateForm({ fees, sources, canCreate }: { fees: FeeOption[]; sour
     if (!effective || !fee) return { amt, text: "—" };
     try {
       const q = computeQuote(amt, effective, fee);
-      return { amt, text: `${formatMoney(q.feeAmount, currency)} comisión → ${formatMoney(q.receiveAmount, "VES")}` };
+      return { amt, text: `${formatMoney(q.feeAmount, currency)} comisión → ${formatMoney(q.receiveAmount, payout)}` };
     } catch {
       return { amt, text: "Fuera de límites" };
     }
@@ -90,6 +95,12 @@ export function RateForm({ fees, sources, canCreate }: { fees: FeeOption[]; sour
         </NativeSelect>
       </div>
       <div className="space-y-2">
+        <Label htmlFor="rate-payout">Recibe en</Label>
+        <NativeSelect id="rate-payout" name="payoutCurrency" value={payout} onChange={(ev) => { setPayout(ev.target.value as "VES" | "USDT"); setFeeId(""); }}>
+          <option value="VES">VES (bolívares)</option><option value="USDT">USDT</option>
+        </NativeSelect>
+      </div>
+      <div className="space-y-2">
         <Label htmlFor="rate-mode">Método</Label>
         <NativeSelect id="rate-mode" name="mode" value={mode} onChange={(ev) => setMode(ev.target.value)}>
           <option value="margin">Referencia − margen</option>
@@ -104,7 +115,7 @@ export function RateForm({ fees, sources, canCreate }: { fees: FeeOption[]; sour
         </NativeSelect>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="rate-ref">Tasa de referencia (VES){mode === "manual" && " · opcional"}</Label>
+        <Label htmlFor="rate-ref">Tasa de referencia ({payout}){mode === "manual" && " · opcional"}</Label>
         <Input id="rate-ref" name="referenceRate" inputMode="decimal" value={ref} onChange={(ev) => setRef(ev.target.value)} aria-invalid={Boolean(e.referenceRate)} />
         <FieldError id="rate-ref" message={e.referenceRate} />
       </div>
@@ -116,7 +127,7 @@ export function RateForm({ fees, sources, canCreate }: { fees: FeeOption[]; sour
         </div>
       ) : (
         <div className="space-y-2">
-          <Label htmlFor="rate-rate">Tasa APRADA (VES por {currency})</Label>
+          <Label htmlFor="rate-rate">Tasa APRADA ({payout} por {currency})</Label>
           <Input id="rate-rate" name="rate" inputMode="decimal" value={rate} onChange={(ev) => setRate(ev.target.value)} aria-invalid={Boolean(e.rate)} />
           <FieldError id="rate-rate" message={e.rate} />
         </div>
@@ -124,14 +135,14 @@ export function RateForm({ fees, sources, canCreate }: { fees: FeeOption[]; sour
       <div className="space-y-2">
         <Label htmlFor="rate-fee">Comisión</Label>
         <NativeSelect id="rate-fee" name="feeId" value={fee?.id ?? ""} onChange={(ev) => setFeeId(ev.target.value)} aria-invalid={Boolean(e.feeId)}>
-          {currencyFees.length === 0 && <option value="">Crea primero una comisión en {currency}</option>}
+          {currencyFees.length === 0 && <option value="">Crea primero una comisión {currency} → {payout}</option>}
           {currencyFees.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
         </NativeSelect>
         <FieldError id="rate-fee" message={e.feeId} />
       </div>
       <TextField id="rate-notes" name="notes" label="Notas internas (opcional)" defaultValue={v.notes ?? ""} className="sm:col-span-2" />
       <div className="rounded-lg border bg-navy-50/60 p-3 text-sm sm:col-span-2" data-testid="rate-scenarios">
-        <p className="mb-2 font-medium">Escenarios {effective ? `· 1 ${currency} = ${formatRate(effective)} VES` : ""}</p>
+        <p className="mb-2 font-medium">Escenarios {effective ? `· 1 ${currency} = ${formatRate(effective)} ${payout}` : ""}</p>
         <ul className="space-y-1 tabular">
           {scenarios.map((s) => <li key={s.amt} className="flex justify-between gap-3"><span>{formatMoney(s.amt, currency)}</span><span>{s.text}</span></li>)}
         </ul>

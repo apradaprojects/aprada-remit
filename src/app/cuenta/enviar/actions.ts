@@ -9,6 +9,7 @@ import type { ActionState } from "@/components/form/action-state";
 
 const quoteSchema = z.object({
   currency: z.enum(["EUR", "USD"]),
+  payoutCurrency: z.enum(["VES", "USDT"]).default("VES"),
   amount: z
     .string()
     .trim()
@@ -28,10 +29,15 @@ export async function createQuoteAction(_: ActionState, formData: FormData): Pro
   const values = Object.fromEntries(formData) as Record<string, string>;
   const parsed = quoteSchema.safeParse(values);
   if (!parsed.success) return { fieldErrors: { amount: "Importe no válido (máximo dos decimales)." }, values };
-  const { currency, amount, idempotencyKey, beneficiaryId } = parsed.data;
+  const { currency, payoutCurrency, amount, idempotencyKey, beneficiaryId } = parsed.data;
   const supabase = await createClient();
   const { data, error } = await supabase
-    .rpc("create_quote", { p_currency: currency, p_send_amount: amount, p_idempotency_key: idempotencyKey })
+    .rpc("create_quote", {
+      p_currency: currency,
+      p_send_amount: amount,
+      p_idempotency_key: idempotencyKey,
+      p_payout_currency: payoutCurrency,
+    })
     .select("id")
     .single();
   if (error || !data) return { error: rpcErrorMessage(error), values };

@@ -85,6 +85,19 @@ async function ledgerOk(db: pg.PoolClient, who: string) {
 }
 
 describe("Cobro en USDT", () => {
+  it("el cliente puede leer las columnas nuevas que muestra la app (permisos por columna)", () =>
+    inRollback(pool, async (db) => {
+      const { rows } = await db.query(`
+        select c.tbl, c.col, has_column_privilege('authenticated', format('public.%I', c.tbl), c.col, 'SELECT') ok
+          from (values ('quotes', 'payout_currency'), ('quotes', 'receive_amount'),
+                       ('remittance_orders', 'payout_currency'), ('remittance_orders', 'payment_method'),
+                       ('beneficiary_accounts', 'crypto_network'), ('beneficiary_accounts', 'wallet_address_hint'),
+                       ('card_payments', 'status')) c(tbl, col)`);
+      for (const r of rows) expect(r.ok, `${r.tbl}.${r.col}`).toBe(true);
+      const margin = await db.query("select has_column_privilege('authenticated', 'public.quotes', 'reference_rate', 'SELECT') ok");
+      expect(margin.rows[0].ok).toBe(false);
+    }));
+
   it("tasas por par: VES y USDT activas a la vez; la cotización usa la del par pedido", () =>
     inRollback(pool, async (db) => {
       const s = await scenario(db);
@@ -155,7 +168,9 @@ describe("Cobro en USDT", () => {
   it("compra de liquidez EUR → USDT y wallets solo por su formulario", () =>
     inRollback(pool, async (db) => {
       const s = await scenario(db);
-      const eur = (await db.query("select id from public.bank_accounts where currency = 'EUR' and purpose = 'collection' and is_active limit 1")).rows[0].id;
+      // Cuenta propia con saldo: la prueba no depende de cuánto quede en las cuentas de la demo
+      const eur = await asUser(db, s.sup, async () => (await db.query(
+        "select public.admin_create_bank_account('Liquidez EUR test', 'Banco T', 'ES', 'EUR', 'liquidity', null, null, 1000) id")).rows[0].id, S);
       const w = await asUser(db, s.sup, async () => (await db.query("select public.admin_create_crypto_wallet('Wallet W', 'TRON', 'TQ7x…9aB2', 0) id")).rows[0].id, S);
       await asUser(db, s.sup, () => db.query("select public.admin_record_liquidity_purchase($1, 100, $2, 107.5, 'Compra USDT test')", [eur, w]), S);
       expect(Number((await db.query("select current_balance from app.bank_account_balance($1)", [w])).rows[0].current_balance)).toBe(107.5);

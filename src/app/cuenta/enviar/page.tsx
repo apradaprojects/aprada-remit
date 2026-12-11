@@ -13,11 +13,12 @@ export default async function SendPage({ searchParams }: { searchParams: Promise
   const supabase = await createClient();
   const [{ data: account }, { data: bens }] = await Promise.all([
     supabase.from("users").select("kyc_status").eq("id", user.id).single(),
-    supabase.from("beneficiaries").select("id, first_name, last_name, alias, document_type, document_last4").eq("is_archived", false).order("created_at", { ascending: false }),
+    supabase.from("beneficiaries").select("id, first_name, last_name, alias, document_type, document_last4, beneficiary_accounts(payout_method, is_current)").eq("is_archived", false).order("created_at", { ascending: false }),
   ]);
   const beneficiaries = (bens ?? []).map((b) => ({
     id: b.id,
     label: `${b.alias ? `${b.alias} · ` : ""}${b.first_name} ${b.last_name} (${b.document_type}-${maskIdentifier(b.document_last4)})`,
+    payout: (b.beneficiary_accounts.find((a) => a.is_current)?.payout_method === "crypto_wallet" ? "USDT" : "VES") as "VES" | "USDT",
   }));
 
   return (

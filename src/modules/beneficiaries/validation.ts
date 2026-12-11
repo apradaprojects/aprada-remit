@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CRYPTO_NETWORKS, NETWORK_LABELS, normalizeWalletAddress } from "./wallet";
 
 /**
  * Reglas de formato de Venezuela. Se validan en servidor ANTES de cifrar
@@ -63,6 +64,11 @@ export const payoutSchema = z.discriminatedUnion("payoutMethod", [
     bankCode: z.string().regex(/^[0-9]{4}$/, "Selecciona un banco"),
     phone: z.string().trim().min(1, "Obligatorio"),
   }),
+  z.object({
+    payoutMethod: z.literal("crypto_wallet"),
+    cryptoNetwork: z.enum(CRYPTO_NETWORKS, "Selecciona la red"),
+    walletAddress: z.string().trim().min(1, "Obligatorio").max(64),
+  }),
 ]);
 
 export const beneficiarySchema = z.object({
@@ -77,8 +83,19 @@ export type PayoutInput = z.infer<typeof payoutSchema>;
 
 /** Valida la parte de cobro; devuelve errores por campo o los datos normalizados. */
 export function checkPayout(input: PayoutInput):
-  | { ok: true; accountNumber?: string; phone?: string }
+  | { ok: true; accountNumber?: string; phone?: string; walletAddress?: string }
   | { ok: false; field: string; message: string } {
+  if (input.payoutMethod === "crypto_wallet") {
+    const address = normalizeWalletAddress(input.cryptoNetwork, input.walletAddress);
+    if (!address) {
+      return {
+        ok: false,
+        field: "walletAddress",
+        message: `Dirección no válida para ${NETWORK_LABELS[input.cryptoNetwork]}. Cópiala de nuevo desde la wallet y comprueba la red.`,
+      };
+    }
+    return { ok: true, walletAddress: address };
+  }
   if (input.payoutMethod === "bank_transfer") {
     if (!isValidVeAccount(input.bankCode, input.accountNumber)) {
       return { ok: false, field: "accountNumber", message: "La cuenta debe tener 20 dígitos y empezar por el código del banco." };

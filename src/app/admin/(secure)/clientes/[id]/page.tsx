@@ -27,7 +27,7 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
     supabase.from("users").select("id, email, status, kyc_status, account_type, created_at").eq("id", id).eq("account_type", "client").maybeSingle(),
     supabase.from("user_profiles").select("first_name, last_name, phone, country_of_residence, address_line1, address_line2, city, postal_code, region, document_type, document_country, document_last4, date_of_birth, terms_version, terms_accepted_at").eq("user_id", id).maybeSingle(),
     supabase.from("identity_verifications").select("id, status, submitted_at, reviewed_at, reviewed_by, rejection_reason, document_type, document_country, metadata").eq("user_id", id).order("submitted_at", { ascending: false }),
-    supabase.from("beneficiaries").select("id, first_name, last_name, is_archived, beneficiary_accounts(payout_method, bank_code, account_type, account_last4, pago_movil_phone, is_current, version)").eq("user_id", id),
+    supabase.from("beneficiaries").select("id, first_name, last_name, is_archived, beneficiary_accounts(payout_method, bank_code, account_type, account_last4, pago_movil_phone, crypto_network, wallet_address_hint, is_current, version)").eq("user_id", id),
   ]);
   if (!u) notFound();
   const kyc = u.kyc_status as KycStatus;

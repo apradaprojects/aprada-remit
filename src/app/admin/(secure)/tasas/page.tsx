@@ -11,6 +11,8 @@ import { FeeForm, RateDecision, RateForm, type FeeOption } from "./forms";
 
 export const metadata = { title: "Tasas APRADA" };
 
+const PAIRS = [["EUR", "VES"], ["USD", "VES"], ["EUR", "USDT"], ["USD", "USDT"]] as const;
+
 const STATUS = {
   draft: { label: "Borrador", variant: "muted" },
   scheduled: { label: "Programada", variant: "warning" },
@@ -19,7 +21,7 @@ const STATUS = {
   superseded: { label: "Sustituida", variant: "outline" },
 } as const;
 
-type FeeRow = { id: string; name: string; source_currency: "EUR" | "USD"; fixed_amount: string; percent: string; min_fee: string; max_fee: string | null; min_send_amount: string; max_send_amount: string; is_active: boolean; created_at: string };
+type FeeRow = { id: string; name: string; source_currency: "EUR" | "USD"; payout_currency: "VES" | "USDT"; fixed_amount: string; percent: string; min_fee: string; max_fee: string | null; min_send_amount: string; max_send_amount: string; is_active: boolean; created_at: string };
 
 export default async function RatesPage() {
   const access = await requireStaff("rates.read");
@@ -27,16 +29,16 @@ export default async function RatesPage() {
   const [{ data: rates }, { data: fees }, { data: sources }] = await Promise.all([
     supabase
       .from("commercial_rates")
-      .select("id, source_currency, rate, reference_rate, margin_percent, status, scheduled_for, activated_at, activated_by, deactivated_at, deactivation_reason, deviation_acknowledged, notes, created_at, created_by, fee_id, exchange_sources(name)")
+      .select("id, source_currency, payout_currency, rate, reference_rate, margin_percent, status, scheduled_for, activated_at, activated_by, deactivated_at, deactivation_reason, deviation_acknowledged, notes, created_at, created_by, fee_id, exchange_sources(name)")
       .order("created_at", { ascending: false })
       .limit(100),
-    supabase.from("fees").select("id, name, source_currency, fixed_amount, percent, min_fee, max_fee, min_send_amount, max_send_amount, is_active, created_at").order("created_at", { ascending: false }),
+    supabase.from("fees").select("id, name, source_currency, payout_currency, fixed_amount, percent, min_fee, max_fee, min_send_amount, max_send_amount, is_active, created_at").order("created_at", { ascending: false }),
     supabase.from("exchange_sources").select("code, name, base_currency").order("display_order"),
   ]);
   const feeList = (fees ?? []) as FeeRow[];
   const feeById = new Map(feeList.map((f) => [f.id, f]));
   const toSchedule = (f: FeeRow) => ({ fixedAmount: f.fixed_amount, percent: f.percent, minFee: f.min_fee, maxFee: f.max_fee, minSendAmount: f.min_send_amount, maxSendAmount: f.max_send_amount });
-  const feeOptions: FeeOption[] = feeList.map((f) => ({ id: f.id, name: f.name, currency: f.source_currency, ...toSchedule(f) }));
+  const feeOptions: FeeOption[] = feeList.map((f) => ({ id: f.id, name: f.name, currency: f.source_currency, payout: f.payout_currency, ...toSchedule(f) }));
 
   const people = new Set((rates ?? []).flatMap((r) => [r.created_by, r.activated_by]).filter(Boolean) as string[]);
   const { data: users } = people.size ? await supabase.from("users").select("id, email").in("id", [...people]) : { data: [] };
@@ -51,13 +53,13 @@ export default async function RatesPage() {
       <PageHeader title="Tasas comerciales APRADA" description="Separadas de los indicadores de FX CONTROL. Nunca se activan automáticamente sin autorización." />
 
       <div className="mb-6 grid gap-4 md:grid-cols-2">
-        {(["EUR", "USD"] as const).map((cur) => {
-          const active = (rates ?? []).find((r) => r.source_currency === cur && r.status === "active");
+        {PAIRS.map(([cur, pay]) => {
+          const active = (rates ?? []).find((r) => r.source_currency === cur && r.payout_currency === pay && r.status === "active");
           const fee = active ? feeById.get(active.fee_id) : undefined;
           return (
-            <Card key={cur} data-testid={`active-rate-${cur}`}>
+            <Card key={`${cur}-${pay}`} data-testid={pay === "VES" ? `active-rate-${cur}` : `active-rate-${cur}-${pay}`}>
               <CardHeader>
-                <CardDescription>Tasa activa {cur} → VES</CardDescription>
+                <CardDescription>Tasa activa {cur} → {pay}</CardDescription>
                 <CardTitle className="text-3xl tabular">{active ? formatRate(active.rate) : "Sin tasa activa"}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
@@ -70,7 +72,7 @@ export default async function RatesPage() {
                       {["100", "500", "1000"].map((amt) => {
                         let text = "Fuera de límites";
                         try {
-                          text = formatMoney(computeQuote(amt, active.rate, toSchedule(fee)).receiveAmount, "VES");
+                          text = formatMoney(computeQuote(amt, active.rate, toSchedule(fee)).receiveAmount, pay);
                         } catch {}
                         return (
                           <li key={amt} className="rounded-md bg-navy-50 px-2 py-1.5">
@@ -82,7 +84,7 @@ export default async function RatesPage() {
                     </ul>
                   </>
                 ) : (
-                  <p className="text-muted-foreground">Los clientes no pueden cotizar en {cur} hasta que se active una tasa.</p>
+                  <p className="text-muted-foreground">Los clientes no pueden cotizar en {cur} → {pay} hasta que se active una tasa.</p>
                 )}
               </CardContent>
             </Card>
@@ -136,7 +138,7 @@ export default async function RatesPage() {
                 return (
                   <TableRow key={r.id} data-testid={`rate-row-${r.status}`} data-rate-id={r.id}>
                     <TableCell className="pl-6"><Badge variant={st.variant}>{st.label}</Badge>{r.deviation_acknowledged && <Badge variant="warning" className="ml-1">Desviación confirmada</Badge>}</TableCell>
-                    <TableCell>{r.source_currency}</TableCell>
+                    <TableCell>{r.source_currency} → {r.payout_currency}</TableCell>
                     <TableCell className="text-right font-medium tabular">{formatRate(r.rate)}</TableCell>
                     <TableCell className="text-right tabular">{r.reference_rate ? `${formatRate(r.reference_rate)}${src ? ` · ${src.name}` : ""}` : "—"}</TableCell>
                     <TableCell className="text-right tabular">{Number(r.margin_percent).toFixed(2)} %</TableCell>
@@ -162,7 +164,7 @@ export default async function RatesPage() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Comisiones</CardTitle><CardDescription>La comisión vigente de cada moneda es la de su tasa activa.</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Comisiones</CardTitle><CardDescription>La comisión vigente de cada par (envío → cobro) es la de su tasa activa.</CardDescription></CardHeader>
         <CardContent className="px-0">
           <Table>
             <TableHeader>
@@ -175,7 +177,7 @@ export default async function RatesPage() {
               {feeList.map((f) => (
                 <TableRow key={f.id}>
                   <TableCell className="pl-6 font-medium">{f.name}</TableCell>
-                  <TableCell>{f.source_currency}</TableCell>
+                  <TableCell>{f.source_currency} → {f.payout_currency}</TableCell>
                   <TableCell className="text-right tabular">{formatMoney(f.fixed_amount, f.source_currency)}</TableCell>
                   <TableCell className="text-right tabular">{Number(f.percent)} %</TableCell>
                   <TableCell className="text-right tabular">{formatMoney(f.min_fee, f.source_currency)} / {f.max_fee ? formatMoney(f.max_fee, f.source_currency) : "—"}</TableCell>

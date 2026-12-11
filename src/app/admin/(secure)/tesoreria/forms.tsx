@@ -10,11 +10,11 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { FieldError, TextField } from "@/components/form/field";
 import type { ActionState } from "@/components/form/action-state";
 import {
-  createAccountAction, liquidityPurchaseAction, reconciliationAction, recordMovementAction,
+  createAccountAction, createCardAccountAction, createWalletAction, liquidityPurchaseAction, reconciliationAction, recordMovementAction,
   reverseMovementAction, toggleAccountAction, transferAction,
 } from "./actions";
 
-export type AccountOption = { id: string; name: string; currency: string; purpose: string; isActive: boolean };
+export type AccountOption = { id: string; name: string; currency: string; purpose: string; isActive: boolean; network?: string | null };
 
 function Feedback({ state }: { state: ActionState }) {
   if (state.error) return <Alert variant="destructive"><AlertDescription>{state.error}</AlertDescription></Alert>;
@@ -31,7 +31,7 @@ function AccountSelect({ id, name, label, accounts, value, error, filter }: {
       <Label htmlFor={id}>{label}</Label>
       <NativeSelect id={id} name={name} defaultValue={value ?? ""} aria-invalid={Boolean(error)}>
         <option value="">Elige…</option>
-        {list.map((a) => <option key={a.id} value={a.id}>{a.name} · {a.currency}</option>)}
+        {list.map((a) => <option key={a.id} value={a.id}>{a.name} · {a.currency}{a.network ? ` (${a.network})` : ""}</option>)}
       </NativeSelect>
       <FieldError id={id} message={error} />
     </div>
@@ -77,16 +77,27 @@ export function PurchaseForm({ accounts }: { accounts: AccountOption[] }) {
   const e = state.fieldErrors ?? {};
   const [out, setOut] = useState(v.amountOut ?? "");
   const [inn, setIn] = useState(v.amountIn ?? "");
+  const [toId, setToId] = useState(v.toAccount ?? "");
+  const toCur = accounts.find((a) => a.id === toId)?.currency ?? "VES";
   const rate = Number(inn.replace(",", ".")) / Number(out.replace(",", "."));
   return (
     <form key={state.ok ?? JSON.stringify(v)} action={action} className="grid gap-3 sm:grid-cols-2" noValidate data-testid="purchase-form">
       <div className="sm:col-span-2"><Feedback state={state} /></div>
-      <AccountSelect id="lp-from" name="fromAccount" label="Paga desde (EUR/USD)" accounts={accounts} value={v.fromAccount} error={e.fromAccount} filter={(a) => a.currency !== "VES"} />
+      <AccountSelect id="lp-from" name="fromAccount" label="Paga desde (EUR/USD)" accounts={accounts} value={v.fromAccount} error={e.fromAccount} filter={(a) => a.currency === "EUR" || a.currency === "USD"} />
       <TextField id="lp-out" name="amountOut" label="Importe entregado" inputMode="decimal" value={out} onChange={(ev) => setOut(ev.target.value)} error={e.amountOut} />
-      <AccountSelect id="lp-to" name="toAccount" label="Recibe en (VES)" accounts={accounts} value={v.toAccount} error={e.toAccount} filter={(a) => a.currency === "VES"} />
-      <TextField id="lp-in" name="amountIn" label="VES recibidos" inputMode="decimal" value={inn} onChange={(ev) => setIn(ev.target.value)} error={e.amountIn} />
+      <div className="space-y-2">
+        <Label htmlFor="lp-to">Recibe en (VES o wallet USDT)</Label>
+        <NativeSelect id="lp-to" name="toAccount" value={toId} onChange={(ev) => setToId(ev.target.value)} aria-invalid={Boolean(e.toAccount)}>
+          <option value="">Elige…</option>
+          {accounts.filter((a) => a.isActive && (a.currency === "VES" || a.currency === "USDT")).map((a) => (
+            <option key={a.id} value={a.id}>{a.name} · {a.currency}{a.network ? ` (${a.network})` : ""}</option>
+          ))}
+        </NativeSelect>
+        <FieldError id="lp-to" message={e.toAccount} />
+      </div>
+      <TextField id="lp-in" name="amountIn" label={`${toCur} recibidos`} inputMode="decimal" value={inn} onChange={(ev) => setIn(ev.target.value)} error={e.amountIn} />
       <p className="text-xs text-muted-foreground sm:col-span-2" data-testid="purchase-rate">
-        Tasa implícita: {Number.isFinite(rate) && rate > 0 ? rate.toLocaleString("es-ES", { maximumFractionDigits: 4 }) : "—"} VES por unidad
+        Tasa implícita: {Number.isFinite(rate) && rate > 0 ? rate.toLocaleString("es-ES", { maximumFractionDigits: 4 }) : "—"} {toCur} por unidad
       </p>
       <TextField id="lp-desc" name="description" label="Concepto (opcional)" defaultValue={v.description ?? ""} />
       <TextField id="lp-ref" name="externalReference" label="Referencia (opcional)" defaultValue={v.externalReference ?? ""} />
@@ -129,7 +140,7 @@ export function AccountForm() {
         <Label htmlFor="ac-purpose">Uso</Label>
         <NativeSelect id="ac-purpose" name="purpose" defaultValue={v.purpose ?? "operating"}>
           <option value="collection">Cobro a clientes</option>
-          <option value="payout">Pagos a beneficiarios (VES)</option>
+          <option value="payout">Pagos a beneficiarios</option>
           <option value="liquidity">Liquidez</option>
           <option value="operating">Operativa</option>
         </NativeSelect>
@@ -140,6 +151,52 @@ export function AccountForm() {
       <TextField id="ac-masked" name="accountMasked" label="Número enmascarado (opcional)" placeholder="ES12 •••• 3456" defaultValue={v.accountMasked ?? ""} />
       <p className="text-xs text-muted-foreground sm:col-span-2">El saldo inicial genera su asiento de apertura y no se puede modificar después (se corrige con ajustes).</p>
       <div className="sm:col-span-2"><Submit pending={pending} label="Crear cuenta" /></div>
+    </form>
+  );
+}
+
+export function WalletForm() {
+  const [state, action, pending] = useActionState<ActionState, FormData>(createWalletAction, {});
+  const v = state.ok ? {} : (state.values ?? {});
+  const e = state.fieldErrors ?? {};
+  return (
+    <form key={state.ok ?? JSON.stringify(v)} action={action} className="grid gap-3 sm:grid-cols-2" noValidate data-testid="wallet-form">
+      <div className="sm:col-span-2"><Feedback state={state} /></div>
+      <TextField id="wl-name" name="name" label="Nombre interno" defaultValue={v.name ?? ""} error={e.name} placeholder="Wallet pagos USDT TRON" />
+      <div className="space-y-2">
+        <Label htmlFor="wl-network">Red</Label>
+        <NativeSelect id="wl-network" name="network" defaultValue={v.network ?? "TRON"}>
+          <option value="TRON">TRON (TRC-20)</option>
+          <option value="ETHEREUM">Ethereum (ERC-20)</option>
+        </NativeSelect>
+      </div>
+      <TextField id="wl-masked" name="addressMasked" label="Dirección abreviada" placeholder="TXyz…9AbC" defaultValue={v.addressMasked ?? ""} error={e.addressMasked} />
+      <TextField id="wl-opening" name="openingBalance" label="Saldo inicial (USDT)" inputMode="decimal" defaultValue={v.openingBalance ?? "0"} error={e.openingBalance} />
+      <p className="text-xs text-muted-foreground sm:col-span-2">
+        Solo se guarda una versión abreviada para identificarla. Las claves privadas o frases semilla nunca se introducen en la plataforma: los envíos USDT se hacen desde tu wallet o exchange y aquí se registra el hash.
+      </p>
+      <div className="sm:col-span-2"><Submit pending={pending} label="Crear wallet" /></div>
+    </form>
+  );
+}
+
+export function CardAccountForm() {
+  const [state, action, pending] = useActionState<ActionState, FormData>(createCardAccountAction, {});
+  const v = state.ok ? {} : (state.values ?? {});
+  const e = state.fieldErrors ?? {};
+  return (
+    <form key={state.ok ?? JSON.stringify(v)} action={action} className="grid gap-3 sm:grid-cols-2" noValidate data-testid="card-account-form">
+      <div className="sm:col-span-2"><Feedback state={state} /></div>
+      <TextField id="ca-name" name="name" label="Nombre interno" defaultValue={v.name ?? ""} error={e.name} placeholder="Stripe EUR" />
+      <div className="space-y-2">
+        <Label htmlFor="ca-currency">Moneda</Label>
+        <NativeSelect id="ca-currency" name="currency" defaultValue={v.currency ?? "EUR"}><option>EUR</option><option>USD</option></NativeSelect>
+      </div>
+      <TextField id="ca-opening" name="openingBalance" label="Saldo inicial" inputMode="decimal" defaultValue={v.openingBalance ?? "0"} error={e.openingBalance} />
+      <p className="text-xs text-muted-foreground sm:col-span-2">
+        Refleja el saldo de Stripe. Los cobros con tarjeta entran aquí al confirmarse y la comisión de Stripe se registra como gasto. Las liquidaciones de Stripe al banco se anotan con un traspaso.
+      </p>
+      <div className="sm:col-span-2"><Submit pending={pending} label="Crear cuenta de tarjetas" /></div>
     </form>
   );
 }

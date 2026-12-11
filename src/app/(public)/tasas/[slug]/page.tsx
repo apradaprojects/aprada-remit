@@ -27,7 +27,7 @@ type Publication = {
     valid_until?: string;
     note?: string;
     indicators?: { code: string; name: string; base: string; quote: string; value: number; observed_at: string }[];
-    commercial_rates?: { currency: string; rate: number; since: string }[];
+    commercial_rates?: { currency: string; payout?: "VES" | "USDT"; rate: number; since: string }[];
   };
 };
 
@@ -67,10 +67,10 @@ export default async function PublicRatesPage({ params }: { params: Promise<{ sl
       {c.commercial_rates && c.commercial_rates.length > 0 && (
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {c.commercial_rates.map((r) => (
-            <Card key={r.currency}>
+            <Card key={`${r.currency}-${r.payout ?? "VES"}`}>
               <CardHeader>
                 <CardDescription>APRADA · 1 {r.currency} =</CardDescription>
-                <CardTitle className="tabular text-3xl" data-testid={`public-rate-${r.currency}`}>{fmtRate(r.rate)} <span className="text-base font-normal text-muted-foreground">Bs.</span></CardTitle>
+                <CardTitle className="tabular text-3xl" data-testid={r.payout === "USDT" ? `public-rate-${r.currency}-USDT` : `public-rate-${r.currency}`}>{fmtRate(r.rate)} <span className="text-base font-normal text-muted-foreground">{r.payout === "USDT" ? "USDT" : "Bs."}</span></CardTitle>
               </CardHeader>
               <CardContent className="text-xs text-muted-foreground">Vigente desde {fmtDateTime(r.since)}</CardContent>
             </Card>

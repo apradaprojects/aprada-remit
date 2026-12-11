@@ -1935,3 +1935,79 @@ grant execute on function public.system_card_refunded(text, text, numeric, boole
 
 revoke execute on all functions in schema app from public, anon, authenticated;
 grant execute on function app.staff_can(text), app.is_staff(uuid), app.bank_account_balance(uuid) to authenticated, service_role;
+
+-- 16. Publicaciones públicas: cada tasa indica su moneda de cobro (VES o USDT)
+create or replace function public.admin_create_publication(
+  p_title text, p_indicator_codes text[], p_include_commercial boolean, p_note text, p_valid_hours integer
+) returns uuid language plpgsql security definer set search_path = '' as $$
+declare
+  v_indicators jsonb := '[]'::jsonb;
+  v_commercial jsonb := '[]'::jsonb;
+  v_stale text[] := '{}';
+  v_note text := nullif(trim(p_note), '');
+  v_title text := trim(coalesce(p_title, ''));
+  v_id uuid;
+  r record;
+begin
+  perform app.require_staff('publications.manage');
+  if char_length(v_title) < 5 or char_length(v_title) > 120 then
+    raise exception 'El título debe tener entre 5 y 120 caracteres.' using errcode = '22023';
+  end if;
+  if p_valid_hours is null or p_valid_hours not between 1 and 72 then
+    raise exception 'La vigencia debe estar entre 1 y 72 horas.' using errcode = '22023';
+  end if;
+  if v_note is not null and char_length(v_note) > 280 then
+    raise exception 'La nota no puede superar 280 caracteres.' using errcode = '22023';
+  end if;
+  if cardinality(coalesce(p_indicator_codes, '{}')) = 0 and not coalesce(p_include_commercial, false) then
+    raise exception 'Selecciona al menos un indicador o las tasas APRADA.' using errcode = 'P0001';
+  end if;
+
+  for r in
+    select s.code, s.name, s.base_currency, s.quote_currency, s.stale_after_minutes, l.value, l.observed_at
+      from public.exchange_sources s
+      left join lateral app.fx_latest(s.id, now()) l on true
+     where s.code = any (coalesce(p_indicator_codes, '{}')) and s.is_enabled
+     order by s.display_order
+  loop
+    if r.value is null or r.observed_at < now() - make_interval(mins => r.stale_after_minutes) then
+      v_stale := v_stale || r.name;
+    else
+      v_indicators := v_indicators || jsonb_build_array(jsonb_build_object(
+        'code', r.code, 'name', r.name, 'base', r.base_currency, 'quote', r.quote_currency,
+        'value', r.value, 'observed_at', r.observed_at));
+    end if;
+  end loop;
+  if cardinality(v_stale) > 0 then
+    raise exception 'No se publican datos antiguos o inexistentes: %.', array_to_string(v_stale, ', ') using errcode = 'P0001';
+  end if;
+  if jsonb_array_length(v_indicators) <> cardinality(coalesce(p_indicator_codes, '{}')) then
+    raise exception 'Alguna fuente seleccionada no existe o está deshabilitada.' using errcode = 'P0001';
+  end if;
+
+  if coalesce(p_include_commercial, false) then
+    select coalesce(jsonb_agg(jsonb_build_object('currency', c.source_currency, 'payout', c.payout_currency,
+                                                 'rate', c.rate, 'since', c.activated_at)
+                                 order by (c.payout_currency <> 'VES'), c.source_currency), '[]'::jsonb)
+      into v_commercial
+      from public.commercial_rates c where c.status = 'active';
+    if jsonb_array_length(v_commercial) = 0 then
+      raise exception 'No hay tasas APRADA activas para publicar.' using errcode = 'P0001';
+    end if;
+  end if;
+
+  insert into public.public_rate_publications (title, content, status, expires_at, created_by)
+  values (v_title,
+          jsonb_strip_nulls(jsonb_build_object(
+            'generated_at', now(),
+            'indicators', case when jsonb_array_length(v_indicators) > 0 then v_indicators end,
+            'commercial_rates', case when jsonb_array_length(v_commercial) > 0 then v_commercial end,
+            'note', v_note,
+            'valid_until', now() + make_interval(hours => p_valid_hours))),
+          'draft', now() + make_interval(hours => p_valid_hours), auth.uid())
+  returning id into v_id;
+  return v_id;
+end $$;
+
+-- 17. Las cotizaciones usan permisos por columna (el margen nunca se expone): la moneda de cobro sí es visible
+grant select (payout_currency) on public.quotes to authenticated;

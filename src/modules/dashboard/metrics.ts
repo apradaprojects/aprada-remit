@@ -24,14 +24,16 @@ export interface DashboardMetrics {
   pendingCount: number;
   completedCount: number;
   toPayCount: number;
-  volume: { EUR: string; USD: string; VES: string };
+  volume: { EUR: string; USD: string; VES: string; USDT: string };
   pendingToConfirm: { EUR: string; USD: string };
   vesAvailable: string;
   vesReserved: string;
+  usdtAvailable: string;
+  usdtReserved: string;
   feeIncome: { EUR: string; USD: string };
   fxMargin: { EUR: string; USD: string };
   openIncidents: number;
-  activeRates: Array<{ currency: string; rate: string; activatedAt: string }>;
+  activeRates: Array<{ currency: string; payout: string; rate: string; activatedAt: string }>;
   series: SeriesPoint[];
 }
 
@@ -63,11 +65,11 @@ export async function getDashboardMetrics(bucket: Bucket = "day"): Promise<Dashb
   const [orders, balances, incidents, rates, commissions, series] = await Promise.all([
     supabase
       .from("remittance_orders")
-      .select("status, source_currency, send_amount, receive_amount, created_at")
+      .select("status, source_currency, payout_currency, send_amount, receive_amount, created_at")
       .gte("created_at", since.toISOString()),
     supabase.from("bank_account_balances").select("currency, available, reserved, is_active"),
     supabase.from("incidents").select("id", { count: "exact", head: true }).in("status", ["open", "investigating"]),
-    supabase.from("commercial_rates").select("source_currency, rate, activated_at").eq("status", "active"),
+    supabase.from("commercial_rates").select("source_currency, payout_currency, rate, activated_at").eq("status", "active"),
     supabase.from("commissions").select("currency, fee_amount, fx_margin_amount"),
     supabase.rpc("admin_dashboard_series", { p_bucket: bucket, p_periods: PERIODS[bucket] }),
   ]);
@@ -79,6 +81,7 @@ export async function getDashboardMetrics(bucket: Bucket = "day"): Promise<Dashb
   const notCancelled = (r: (typeof rows)[number]) => !["cancelled", "payment_expired", "refunded"].includes(r.status);
 
   const ves = (balances.data ?? []).filter((b) => b.currency === "VES" && b.is_active);
+  const usdt = (balances.data ?? []).filter((b) => b.currency === "USDT" && b.is_active);
   const fee = (c: string, k: "fee_amount" | "fx_margin_amount" = "fee_amount") =>
     (commissions.data ?? []).filter((x) => x.currency === c).reduce((a, x) => a.plus(x[k]), new Decimal(0)).toFixed(2);
 
@@ -101,7 +104,8 @@ export async function getDashboardMetrics(bucket: Bucket = "day"): Promise<Dashb
     volume: {
       EUR: sum((r) => isToday(r) && notCancelled(r) && r.source_currency === "EUR", "send_amount"),
       USD: sum((r) => isToday(r) && notCancelled(r) && r.source_currency === "USD", "send_amount"),
-      VES: sum((r) => isToday(r) && notCancelled(r), "receive_amount"),
+      VES: sum((r) => isToday(r) && notCancelled(r) && r.payout_currency === "VES", "receive_amount"),
+      USDT: sum((r) => isToday(r) && notCancelled(r) && r.payout_currency === "USDT", "receive_amount"),
     },
     pendingToConfirm: {
       EUR: sum((r) => PENDING.includes(r.status) && r.source_currency === "EUR", "send_amount"),
@@ -109,10 +113,12 @@ export async function getDashboardMetrics(bucket: Bucket = "day"): Promise<Dashb
     },
     vesAvailable: ves.reduce((a, b) => a.plus(b.available ?? 0), new Decimal(0)).toFixed(2),
     vesReserved: ves.reduce((a, b) => a.plus(b.reserved ?? 0), new Decimal(0)).toFixed(2),
+    usdtAvailable: usdt.reduce((a, b) => a.plus(b.available ?? 0), new Decimal(0)).toFixed(2),
+    usdtReserved: usdt.reduce((a, b) => a.plus(b.reserved ?? 0), new Decimal(0)).toFixed(2),
     feeIncome: { EUR: fee("EUR"), USD: fee("USD") },
     fxMargin: { EUR: fee("EUR", "fx_margin_amount"), USD: fee("USD", "fx_margin_amount") },
     openIncidents: incidents.count ?? 0,
-    activeRates: (rates.data ?? []).map((r) => ({ currency: r.source_currency, rate: String(r.rate), activatedAt: r.activated_at })),
+    activeRates: (rates.data ?? []).map((r) => ({ currency: r.source_currency, payout: r.payout_currency, rate: String(r.rate), activatedAt: r.activated_at })),
     series: points,
   };
 }

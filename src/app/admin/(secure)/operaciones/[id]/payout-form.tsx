@@ -9,7 +9,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 /** Registro del pago manual en Venezuela con justificante obligatorio. */
-export function PayoutForm({ orderId, version, defaultPaidAt }: { orderId: string; version: number; defaultPaidAt: string }) {
+export function PayoutForm({
+  orderId,
+  version,
+  defaultPaidAt,
+  network,
+}: {
+  orderId: string;
+  version: number;
+  defaultPaidAt: string;
+  network: "TRON" | "ETHEREUM" | null;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,8 +46,10 @@ export function PayoutForm({ orderId, version, defaultPaidAt }: { orderId: strin
       {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="bankReference">Referencia bancaria</Label>
-          <Input id="bankReference" name="bankReference" required minLength={4} maxLength={60} autoComplete="off" />
+          <Label htmlFor="bankReference">{network ? "Hash de la transacción" : "Referencia bancaria"}</Label>
+          <Input id="bankReference" name="bankReference" required minLength={4} maxLength={66} autoComplete="off" spellCheck={false}
+            placeholder={network === "TRON" ? "64 caracteres hexadecimales" : network === "ETHEREUM" ? "0x + 64 hexadecimales" : undefined}
+            className={network ? "font-mono text-xs" : undefined} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="paidAt">Fecha y hora del pago (Madrid)</Label>
@@ -45,7 +57,9 @@ export function PayoutForm({ orderId, version, defaultPaidAt }: { orderId: strin
         </div>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="payout-file">Justificante (JPG, PNG, WEBP o PDF · máx. 10 MB)</Label>
+        <Label htmlFor="payout-file">
+          {network ? "Captura de la transacción (JPG, PNG, WEBP o PDF · máx. 10 MB)" : "Justificante (JPG, PNG, WEBP o PDF · máx. 10 MB)"}
+        </Label>
         <input
           id="payout-file"
           name="file"

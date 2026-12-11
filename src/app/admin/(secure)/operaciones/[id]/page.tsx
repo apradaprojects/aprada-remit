@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FileText } from "lucide-react";
+import { ArrowLeft, ExternalLink, FileText } from "lucide-react";
 import { PageHeader } from "@/components/admin/page-header";
 import { OrderTimeline } from "@/components/orders/timeline";
 import { Badge } from "@/components/ui/badge";
@@ -17,11 +17,16 @@ import { nextStatuses, statusBadge, statusPermission, type OrderStatus } from "@
 import { TransitionPanel } from "./transition-panel";
 import { PayoutForm } from "./payout-form";
 import { RevealPayoutDetails } from "./reveal-details";
+import { explorerTxUrl } from "@/modules/beneficiaries/wallet";
 
 export const metadata = { title: "Operación" };
 
 const RESERVATION_LABEL: Record<string, string> = { active: "Reservado", consumed: "Pagado", released: "Liberado" };
 const PROOF_LABEL = { uploaded: "Pendiente", accepted: "Aceptado", rejected: "Rechazado" } as const;
+const CARD_STATUS: Record<string, string> = {
+  created: "Página de pago abierta", succeeded: "Cobrado", expired: "Caducado", failed: "Fallido",
+  disputed: "Contracargo abierto", refunded: "Reembolsado",
+};
 
 export default async function AdminOrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -70,6 +75,12 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
   const status = o.status as OrderStatus;
   const badge = statusBadge(status);
   const cur = o.source_currency as "EUR" | "USD";
+  const pay = o.payout_currency as "VES" | "USDT";
+  const network = ((o.beneficiary_snapshot as BeneficiarySnapshot).crypto_network ?? null) as "TRON" | "ETHEREUM" | null;
+  const { data: card } = o.payment_method === "card"
+    ? await supabase.from("card_payments").select("status, payment_intent_id, amount_received, fee_amount, fee_currency, succeeded_at")
+        .eq("order_id", o.id).order("created_at", { ascending: false }).limit(1).maybeSingle()
+    : { data: null };
   const ben = describeSnapshot(o.beneficiary_snapshot as BeneficiarySnapshot);
   const pi = o.payment_instructions as PaymentInstructions;
   const targets = nextStatuses(status).filter((t) => t !== "payout_sent" && can(access, statusPermission(t)));
@@ -97,12 +108,16 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           {payoutReady && canPay && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Pago en Venezuela</CardTitle>
-                <CardDescription>Ejecuta la transferencia de {formatMoney(o.receive_amount, "VES")} desde la banca y registra el justificante.</CardDescription>
+                <CardTitle className="text-base">{pay === "USDT" ? "Envío de USDT" : "Pago en Venezuela"}</CardTitle>
+                <CardDescription>
+                  {pay === "USDT"
+                    ? `Envía ${formatMoney(o.receive_amount, "USDT")} por la red ${network === "ETHEREUM" ? "Ethereum (ERC-20)" : "TRON (TRC-20)"} desde la wallet de la empresa y registra el hash. Comprueba la red antes de enviar.`
+                    : `Ejecuta la transferencia de ${formatMoney(o.receive_amount, "VES")} desde la banca y registra el justificante.`}
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <RevealPayoutDetails orderId={o.id} />
-                <PayoutForm key={o.row_version} orderId={o.id} version={o.row_version} defaultPaidAt={toMadridLocalInput(new Date(serverNowMs()))} />
+                <PayoutForm key={o.row_version} orderId={o.id} version={o.row_version} defaultPaidAt={toMadridLocalInput(new Date(serverNowMs()))} network={pay === "USDT" ? network : null} />
               </CardContent>
             </Card>
           )}
@@ -139,11 +154,20 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
 
           {(payouts ?? []).length > 0 && (
             <Card>
-              <CardHeader><CardTitle className="text-base">Justificante del pago en Venezuela</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base">{pay === "USDT" ? "Transacción USDT" : "Justificante del pago en Venezuela"}</CardTitle></CardHeader>
               <CardContent className="space-y-2 text-sm">
                 {payouts!.map((p) => (
                   <div key={p.id} className="flex flex-wrap items-center justify-between gap-2">
-                    <span>Ref. <span className="font-mono">{p.bank_reference}</span> · pagado {formatMadrid(p.paid_at)} · {actorName(p.uploaded_by)}</span>
+                    <span>
+                      {pay === "USDT" && p.bank_reference && explorerTxUrl(network, p.bank_reference) ? (
+                        <a href={explorerTxUrl(network, p.bank_reference)!} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-xs text-navy-800 hover:underline">
+                          Tx {p.bank_reference.slice(0, 12)}…{p.bank_reference.slice(-8)}<ExternalLink className="size-3.5" />
+                        </a>
+                      ) : (
+                        <>Ref. <span className="font-mono">{p.bank_reference}</span></>
+                      )}{" "}
+                      · pagado {formatMadrid(p.paid_at)} · {actorName(p.uploaded_by)}
+                    </span>
                     <a href={`/api/orders/file?bucket=payout-proofs&path=${encodeURIComponent(p.storage_path)}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-navy-800 hover:underline">
                       <FileText className="size-4" />{p.original_filename}
                     </a>
@@ -174,8 +198,8 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                 <Row k="Envía" v={formatMoney(o.send_amount, cur)} />
                 <Row k="Comisión" v={formatMoney(o.fee_amount, cur)} />
                 <Row k="Neto" v={formatMoney(o.net_amount, cur)} />
-                <Row k="Tasa" v={formatRate(o.rate_applied)} />
-                <Row k="Recibe" v={formatMoney(o.receive_amount, "VES")} />
+                <Row k="Tasa" v={`${formatRate(o.rate_applied)} ${pay}/${cur}`} />
+                <Row k="Recibe" v={formatMoney(o.receive_amount, pay)} />
               </dl>
             </CardContent>
           </Card>
@@ -184,7 +208,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               <CardHeader><CardTitle className="text-base">Tesorería y resultado</CardTitle></CardHeader>
               <CardContent className="space-y-2 text-sm">
                 {reservation && (
-                  <p>Reserva VES: <span className="tabular">{formatMoney(reservation.amount, "VES")}</span> · <Badge variant={reservation.status === "active" ? "warning" : reservation.status === "consumed" ? "success" : "muted"}>{RESERVATION_LABEL[reservation.status] ?? reservation.status}</Badge></p>
+                  <p>Reserva {pay}: <span className="tabular">{formatMoney(reservation.amount, pay)}</span> · <Badge variant={reservation.status === "active" ? "warning" : reservation.status === "consumed" ? "success" : "muted"}>{RESERVATION_LABEL[reservation.status] ?? reservation.status}</Badge></p>
                 )}
                 {(movements ?? []).map((m) => (
                   <p key={m.id} className="flex justify-between gap-2 text-xs">
@@ -250,7 +274,11 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             <CardHeader><CardTitle className="text-base">Cobro al cliente</CardTitle></CardHeader>
             <CardContent>
               <dl className="space-y-1.5 text-sm">
-                <Row k="Cuenta" v={pi.bank} />
+                <Row k="Forma de pago" v={o.payment_method === "card" ? "Tarjeta (Stripe)" : "Transferencia"} />
+                {o.payment_method !== "card" && <Row k="Cuenta" v={pi.bank} />}
+                {card && <Row k="Estado Stripe" v={CARD_STATUS[card.status] ?? card.status} />}
+                {card?.payment_intent_id && <Row k="Pago Stripe" v={card.payment_intent_id} />}
+                {card?.fee_amount != null && <Row k="Comisión Stripe" v={`${card.fee_amount} ${card.fee_currency ?? ""}`} />}
                 <Row k="Importe" v={formatMoney(pi.amount, pi.currency)} />
                 <Row k="Concepto" v={pi.concept} />
                 <Row k="Plazo" v={formatMadrid(o.payment_due_at)} />

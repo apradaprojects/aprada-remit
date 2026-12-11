@@ -10,6 +10,7 @@ import { formatMoney, formatRate } from "@/lib/money";
 import { maskIdentifier } from "@/lib/crypto";
 import { requireUser } from "@/modules/access/guards";
 import { describeAccount } from "@/modules/beneficiaries/display";
+import { cardPaymentAvailable } from "@/modules/payments/availability";
 import { cancelQuoteAction } from "../../enviar/actions";
 import { QuoteCountdown } from "./countdown";
 import { RenewQuoteForm } from "./renew-form";
@@ -33,14 +34,14 @@ export default async function QuotePage({
   const [{ data: q }, { data: serverTime }, { data: me }, { data: myBens }, { data: order }] = await Promise.all([
     supabase
       .from("quotes")
-      .select("id, reference, source_currency, send_amount, fee_amount, net_amount, rate_applied, receive_amount, status, created_at, expires_at")
+      .select("id, reference, source_currency, payout_currency, send_amount, fee_amount, net_amount, rate_applied, receive_amount, status, created_at, expires_at")
       .eq("id", id)
       .maybeSingle(),
     supabase.rpc("server_time"),
     supabase.from("users").select("kyc_status").eq("id", user.id).single(),
     supabase
       .from("beneficiaries")
-      .select("id, first_name, last_name, beneficiary_accounts(payout_method, bank_code, account_type, account_last4, pago_movil_phone, is_current)")
+      .select("id, first_name, last_name, beneficiary_accounts(payout_method, bank_code, account_type, account_last4, pago_movil_phone, crypto_network, wallet_address_hint, is_current)")
       .eq("is_archived", false)
       .order("created_at", { ascending: false }),
     supabase.from("remittance_orders").select("id").eq("quote_id", id).maybeSingle(),
@@ -51,7 +52,7 @@ export default async function QuotePage({
   const { data: ben } = validBen
     ? await supabase
         .from("beneficiaries")
-        .select("id, first_name, last_name, document_type, document_last4, beneficiary_accounts(payout_method, bank_code, account_type, account_last4, pago_movil_phone, is_current)")
+        .select("id, first_name, last_name, document_type, document_last4, beneficiary_accounts(payout_method, bank_code, account_type, account_last4, pago_movil_phone, crypto_network, wallet_address_hint, is_current)")
         .eq("id", validBen)
         .maybeSingle()
     : { data: null };
@@ -61,11 +62,15 @@ export default async function QuotePage({
   const expired = q.status === "expired" || (q.status === "issued" && new Date(q.expires_at).getTime() <= serverNow);
   const status = expired ? "expired" : (q.status as keyof typeof STATUS_LABEL);
   const cur = q.source_currency as "EUR" | "USD";
+  const pay = q.payout_currency as "VES" | "USDT";
   const kycApproved = me?.kyc_status === "approved";
+  const cardAvailable = status === "issued" && kycApproved ? await cardPaymentAvailable(cur) : false;
   const options = (myBens ?? [])
     .map((b) => {
       const acc = b.beneficiary_accounts.find((a) => a.is_current);
-      return acc ? { id: b.id, label: `${b.first_name} ${b.last_name} · ${describeAccount(acc)}` } : null;
+      // Solo beneficiarios que cobran en la moneda de la cotización (VES o USDT)
+      if (!acc || (acc.payout_method === "crypto_wallet") !== (pay === "USDT")) return null;
+      return { id: b.id, label: `${b.first_name} ${b.last_name} · ${describeAccount(acc)}` };
     })
     .filter((b): b is { id: string; label: string } => b !== null);
 
@@ -79,8 +84,10 @@ export default async function QuotePage({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <CardDescription>Cotización {q.reference}</CardDescription>
-              <CardTitle className="mt-1 text-3xl tabular">{formatMoney(q.receive_amount, "VES")}</CardTitle>
-              <p className="mt-1 text-sm text-muted-foreground">recibe tu beneficiario en Venezuela</p>
+              <CardTitle className="mt-1 text-3xl tabular">{formatMoney(q.receive_amount, pay)}</CardTitle>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {pay === "USDT" ? "recibe tu beneficiario en su wallet USDT" : "recibe tu beneficiario en Venezuela"}
+              </p>
             </div>
             {status === "issued" ? (
               <QuoteCountdown expiresAt={q.expires_at} serverNow={serverNow} />
@@ -94,7 +101,7 @@ export default async function QuotePage({
             <Row k="Envías" v={formatMoney(q.send_amount, cur)} />
             <Row k="Comisión" v={formatMoney(q.fee_amount, cur)} />
             <Row k="Importe convertido" v={formatMoney(q.net_amount, cur)} />
-            <Row k="Tasa garantizada" v={`1 ${cur} = ${formatRate(q.rate_applied)} VES`} />
+            <Row k="Tasa garantizada" v={`1 ${cur} = ${formatRate(q.rate_applied)} ${pay}`} />
             <Row k="Válida hasta" v={new Date(q.expires_at).toLocaleTimeString("es-ES", { timeZone: "Europe/Madrid" }) + " (hora de Madrid)"} />
           </dl>
           {ben && (
@@ -132,7 +139,9 @@ export default async function QuotePage({
         <CardFooter className="flex flex-col items-start gap-3">
           {status === "issued" && (
             <>
-              {kycApproved && <ConfirmOrderForm quoteId={q.id} beneficiaries={options} selectedId={validBen} />}
+              {kycApproved && (
+                <ConfirmOrderForm quoteId={q.id} beneficiaries={options} selectedId={validBen} payout={pay} cardAvailable={cardAvailable} />
+              )}
               <form action={cancelQuoteAction}>
                 <input type="hidden" name="quoteId" value={q.id} />
                 <Button type="submit" variant="ghost"><X />Descartar cotización</Button>
@@ -140,7 +149,7 @@ export default async function QuotePage({
             </>
           )}
           {(status === "expired" || status === "cancelled") && (
-            <RenewQuoteForm currency={q.source_currency} amount={String(q.send_amount)} beneficiaryId={validBen} />
+            <RenewQuoteForm currency={q.source_currency} payoutCurrency={pay} amount={String(q.send_amount)} beneficiaryId={validBen} />
           )}
         </CardFooter>
       </Card>

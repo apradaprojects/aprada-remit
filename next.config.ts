@@ -12,7 +12,8 @@ const csp = [
   `connect-src 'self' ${supabaseUrl}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  // Checkout de Stripe (pago con tarjeta en modo prueba): redirección tras la acción de servidor
+  "form-action 'self' https://checkout.stripe.com",
   "object-src 'none'",
 ].join("; ");
 

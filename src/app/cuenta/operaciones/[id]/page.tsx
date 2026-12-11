@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FileText, Landmark, TriangleAlert } from "lucide-react";
+import { ArrowLeft, CreditCard, ExternalLink, FileText, Landmark, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,18 +14,27 @@ import { HAPPY_PATH, statusBadge, type OrderStatus } from "@/modules/orders/stat
 import { QuoteCountdown } from "../../cotizaciones/[id]/countdown";
 import { ProofUploader } from "./proof-uploader";
 import { CancelOrderForm } from "./cancel-form";
+import { PayWithCardForm } from "./pay-card-form";
+import { explorerTxUrl } from "@/modules/beneficiaries/wallet";
 
 const PROOF_LABEL = { uploaded: "Pendiente de revisión", accepted: "Aceptado", rejected: "Rechazado" } as const;
 
-export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function OrderPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ pago?: string }>;
+}) {
   const { id } = await params;
+  const { pago } = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   await requireUser(`/cuenta/operaciones/${id}`);
   const supabase = await createClient();
   const [{ data: o }, { data: history }, { data: proofs }, { data: payouts }, { data: serverTime }] = await Promise.all([
     supabase
       .from("remittance_orders")
-      .select("id, reference, status, source_currency, send_amount, fee_amount, net_amount, rate_applied, receive_amount, beneficiary_snapshot, payment_instructions, payment_due_at, created_at, cancel_reason")
+      .select("id, reference, status, source_currency, payout_currency, payment_method, send_amount, fee_amount, net_amount, rate_applied, receive_amount, beneficiary_snapshot, payment_instructions, payment_due_at, created_at, cancel_reason")
       .eq("id", id)
       .maybeSingle(),
     supabase.from("order_status_history").select("id, from_status, to_status, reason, created_at").eq("order_id", id).order("created_at").order("id"),
@@ -38,10 +47,13 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const status = o.status as OrderStatus;
   const badge = statusBadge(status);
   const cur = o.source_currency as "EUR" | "USD";
+  const pay = o.payout_currency as "VES" | "USDT";
+  const isCard = o.payment_method === "card";
+  const network = (o.beneficiary_snapshot as BeneficiarySnapshot).crypto_network ?? null;
   const ben = describeSnapshot(o.beneficiary_snapshot as BeneficiarySnapshot);
   const pi = o.payment_instructions as PaymentInstructions;
   const serverNow = new Date(serverTime as string).getTime();
-  const canUpload = ["pending_payment", "proof_uploaded", "payment_not_found"].includes(status)
+  const canUpload = !isCard && ["pending_payment", "proof_uploaded", "payment_not_found"].includes(status)
     && !(status === "pending_payment" && new Date(o.payment_due_at).getTime() <= serverNow);
   const idx = HAPPY_PATH.indexOf(status);
   const upcoming = idx >= 0 ? HAPPY_PATH.slice(idx + 1) : [];
@@ -59,7 +71,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <CardDescription>Operación {o.reference}</CardDescription>
-              <CardTitle className="mt-1 text-3xl tabular">{formatMoney(o.receive_amount, "VES")}</CardTitle>
+              <CardTitle className="mt-1 text-3xl tabular">{formatMoney(o.receive_amount, pay)}</CardTitle>
               <p className="mt-1 text-sm text-muted-foreground">para {ben.name}</p>
             </div>
             <Badge variant={badge.variant} data-testid="order-status">{badge.label}</Badge>
@@ -70,7 +82,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <Row k="Envías" v={formatMoney(o.send_amount, cur)} />
             <Row k="Comisión" v={formatMoney(o.fee_amount, cur)} />
             <Row k="Importe convertido" v={formatMoney(o.net_amount, cur)} />
-            <Row k="Tasa aplicada" v={`1 ${cur} = ${formatRate(o.rate_applied)} VES`} />
+            <Row k="Tasa aplicada" v={`1 ${cur} = ${formatRate(o.rate_applied)} ${pay}`} />
+            <Row k="Forma de pago" v={isCard ? "Tarjeta (Stripe)" : "Transferencia bancaria"} />
           </dl>
           <div className="space-y-1 rounded-lg border bg-navy-50/50 p-3 text-sm">
             <p className="font-medium">{ben.name}</p>
@@ -89,7 +102,44 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </Alert>
       )}
 
-      {status === "pending_payment" && (
+      {pago === "ok" && isCard && (
+        <Alert variant="success">
+          <AlertTitle>Pago recibido por Stripe</AlertTitle>
+          <AlertDescription>
+            En cuanto Stripe nos confirme el cobro, la operación pasará a revisión. Puede tardar unos segundos: recarga la página si no cambia.
+          </AlertDescription>
+        </Alert>
+      )}
+      {pago === "cancelado" && isCard && status === "pending_payment" && (
+        <Alert>
+          <AlertDescription>Has salido del pago con tarjeta sin completarlo. Puedes intentarlo de nuevo antes de que venza el plazo.</AlertDescription>
+        </Alert>
+      )}
+
+      {status === "pending_payment" && isCard && (
+        <Card data-testid="card-payment">
+          <CardHeader>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <CardTitle className="flex items-center gap-2 text-lg"><CreditCard className="size-5" />Pago con tarjeta</CardTitle>
+                <CardDescription>
+                  Pagarás {formatMoney(o.send_amount, cur)} en la página segura de Stripe. No guardamos los datos de tu tarjeta.
+                </CardDescription>
+              </div>
+              <QuoteCountdown expiresAt={o.payment_due_at} serverNow={serverNow} expiredLabel="Plazo vencido" testId="payment-countdown" warnBelowSeconds={900} />
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Alert variant="warning">
+              <AlertTitle>Entorno de demostración</AlertTitle>
+              <AlertDescription>Stripe está en modo de prueba: usa la tarjeta 4242 4242 4242 4242 con cualquier fecha futura y CVC. No se cobra nada real.</AlertDescription>
+            </Alert>
+            <PayWithCardForm orderId={o.id} />
+          </CardContent>
+        </Card>
+      )}
+
+      {status === "pending_payment" && !isCard && (
         <Card data-testid="payment-instructions">
           <CardHeader>
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -162,13 +212,21 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       {(payouts ?? []).length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Pago en Venezuela</CardTitle>
-            <CardDescription>Justificante de la transferencia al beneficiario.</CardDescription>
+            <CardTitle className="text-lg">{pay === "USDT" ? "Envío de USDT" : "Pago en Venezuela"}</CardTitle>
+            <CardDescription>{pay === "USDT" ? "Transacción en la red y justificante." : "Justificante de la transferencia al beneficiario."}</CardDescription>
           </CardHeader>
           <CardContent>
             {payouts!.map((p) => (
               <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span>Referencia {p.bank_reference} · {formatMadrid(p.paid_at)}</span>
+                {pay === "USDT" && p.bank_reference && explorerTxUrl(network, p.bank_reference) ? (
+                  <a href={explorerTxUrl(network, p.bank_reference)!} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-xs break-all text-navy-800 hover:underline">
+                    Tx {p.bank_reference.slice(0, 10)}…{p.bank_reference.slice(-6)}<ExternalLink className="size-3.5" />
+                  </a>
+                ) : (
+                  <span>Referencia {p.bank_reference}</span>
+                )}
+                <span>{formatMadrid(p.paid_at)}</span>
                 <a
                   href={`/api/orders/file?bucket=payout-proofs&path=${encodeURIComponent(p.storage_path)}`}
                   target="_blank"

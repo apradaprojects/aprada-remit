@@ -77,7 +77,7 @@ const { data: factors } = await sys.auth.admin.mfa.listFactors({ userId: adminRo
 for (const f of factors?.factors ?? []) await sys.auth.admin.mfa.deleteFactor({ userId: adminRow.id, id: f.id });
 
 // Tasa EUR activa (autorizada por el superadmin, como exige el flujo)
-const { rows: act } = await db.query("select rate from public.commercial_rates where source_currency='EUR' and status='active'");
+const { rows: act } = await db.query("select rate from public.commercial_rates where source_currency='EUR' and payout_currency='VES' and status='active'");
 if (act.length === 0) {
   await asUser(adminRow.id, async () => {
     const fee = await db.query("select public.admin_create_fee('E2E F3 EUR', 'EUR', 1.5, 1, 2.5, 40, 20, 3000) id");

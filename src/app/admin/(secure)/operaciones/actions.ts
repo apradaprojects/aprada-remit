@@ -1,5 +1,8 @@
 "use server";
 
+import { decryptField } from "@/lib/crypto";
+import { serverEnv } from "@/lib/server-env";
+
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -53,12 +56,25 @@ export async function revealPayoutDetailsAction(_: ActionState, formData: FormDa
   const { data, error } = await supabase.rpc("admin_payout_details", { p_order_id: id.data });
   if (error || !data) return { error: rpcErrorMessage(error) };
   const d = data as {
-    payout_method: string; bank_code: string; account_type: string | null; account_number_enc: string | null;
+    payout_method: string; bank_code: string | null; account_type: string | null; account_number_enc: string | null;
     pago_movil_phone: string | null; holder_document_type: string | null; holder_document_enc: string | null;
-    amount_ves: number; reference: string;
+    crypto_network: string | null; wallet_address_enc: string | null;
+    amount: number; currency: "VES" | "USDT"; reference: string;
   };
-  const { data: bank } = await supabase.from("ve_banks").select("name").eq("code", d.bank_code).maybeSingle();
   try {
+    if (d.payout_method === "crypto_wallet") {
+      return {
+        data: {
+          method: "Wallet USDT",
+          network: d.crypto_network === "ETHEREUM" ? "Ethereum (ERC-20) · USDT" : "TRON (TRC-20) · USDT",
+          walletAddress: d.wallet_address_enc ? decryptField(d.wallet_address_enc, serverEnv().FIELD_ENCRYPTION_KEY) : null,
+          holderDocument: d.holder_document_enc ? `${d.holder_document_type ?? ""}-${openIdentifier(d.holder_document_enc)}` : null,
+          amount: formatMoney(d.amount, "USDT"),
+          reference: d.reference,
+        },
+      };
+    }
+    const { data: bank } = await supabase.from("ve_banks").select("name").eq("code", d.bank_code ?? "").maybeSingle();
     return {
       data: {
         method: d.payout_method === "pago_movil" ? "Pago Móvil" : "Transferencia",
@@ -67,7 +83,7 @@ export async function revealPayoutDetailsAction(_: ActionState, formData: FormDa
         accountNumber: openIdentifier(d.account_number_enc),
         phone: d.pago_movil_phone,
         holderDocument: d.holder_document_enc ? `${d.holder_document_type ?? ""}-${openIdentifier(d.holder_document_enc)}` : null,
-        amountVes: formatMoney(d.amount_ves, "VES"),
+        amount: formatMoney(d.amount, d.currency),
         reference: d.reference,
       },
     };

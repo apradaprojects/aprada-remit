@@ -60,7 +60,7 @@ try {
   check("X-Frame-Options DENY", res.headers()["x-frame-options"] === "DENY");
   await page.getByText("Calcula tu envío").waitFor();
   await page.waitForTimeout(900);
-  const { data: activeEur } = await sys.from("commercial_rates").select("rate").eq("source_currency", "EUR").eq("status", "active").maybeSingle();
+  const { data: activeEur } = await sys.from("commercial_rates").select("rate").eq("source_currency", "EUR").eq("payout_currency", "VES").eq("status", "active").maybeSingle();
   if (activeEur) {
     const body = await page.locator("body").innerText();
     check("Calculadora usa la tasa activa del servidor", body.includes(new Intl.NumberFormat("es-ES", { maximumFractionDigits: 4 }).format(Number(activeEur.rate))));

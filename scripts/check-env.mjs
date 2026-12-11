@@ -32,6 +32,11 @@ if (prod) {
   if (env.MAILPIT_API_URL) problems.push("MAILPIT_API_URL: solo para desarrollo local; quítala");
   const distinct = new Set([env.FIELD_HASH_KEY, env.CRON_SECRET, env.PUBLIC_VIEW_HASH_KEY].filter(Boolean));
   if (distinct.size < 3) problems.push("FIELD_HASH_KEY, CRON_SECRET y PUBLIC_VIEW_HASH_KEY deben ser distintas");
+  if (env.STRIPE_SECRET_KEY || env.STRIPE_WEBHOOK_SECRET) {
+    if (!/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY ?? "")) problems.push("STRIPE_SECRET_KEY: solo se admiten claves de PRUEBA (sk_test_… o rk_test_…) en la demo");
+    if (!/^whsec_/.test(env.STRIPE_WEBHOOK_SECRET ?? "")) problems.push("STRIPE_WEBHOOK_SECRET: falta o no empieza por whsec_");
+    if (env.STRIPE_API_BASE) problems.push("STRIPE_API_BASE: solo para pruebas locales; quítala");
+  } else warnings.push("Sin STRIPE_SECRET_KEY/STRIPE_WEBHOOK_SECRET: el pago con tarjeta no se ofrece (solo transferencia)");
   if (!env.BREVO_API_KEY || !env.REPORT_EMAIL_FROM) warnings.push("Sin BREVO_API_KEY/REPORT_EMAIL_FROM: el informe diario se genera pero queda «envío pendiente»");
 }
 

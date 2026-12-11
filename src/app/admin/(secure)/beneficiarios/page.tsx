@@ -17,7 +17,7 @@ export default async function AdminBeneficiaries() {
   const [{ data: rows }, { data: banks }] = await Promise.all([
     supabase
       .from("beneficiaries")
-      .select("id, user_id, first_name, last_name, document_type, document_last4, is_archived, created_at, users(email), beneficiary_accounts(payout_method, bank_code, account_type, account_last4, pago_movil_phone, is_current, version, created_at)")
+      .select("id, user_id, first_name, last_name, document_type, document_last4, is_archived, created_at, users(email), beneficiary_accounts(payout_method, bank_code, account_type, account_last4, pago_movil_phone, crypto_network, wallet_address_hint, is_current, version, created_at)")
       .order("created_at", { ascending: false })
       .limit(200),
     supabase.from("ve_banks").select("code, name"),

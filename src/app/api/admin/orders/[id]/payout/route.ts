@@ -16,7 +16,7 @@ import { madridLocalToIso } from "@/lib/time";
  */
 const fields = z.object({
   version: z.coerce.number().int().positive(),
-  bankReference: z.string().trim().min(4, "Indica la referencia bancaria.").max(60),
+  bankReference: z.string().trim().min(4, "Indica la referencia bancaria o el hash de la transacción.").max(66),
   paidAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Fecha no válida."),
 });
 

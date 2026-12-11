@@ -24,6 +24,7 @@ const decimal = (scale: number, msg: string) =>
 const feeSchema = z.object({
   name: z.string().trim().min(3, "Mínimo 3 caracteres").max(80),
   currency: z.enum(["EUR", "USD"]),
+  payoutCurrency: z.enum(["VES", "USDT"]).default("VES"),
   fixedAmount: money(),
   percent: decimal(4, "Porcentaje no válido"),
   minFee: money(),
@@ -48,6 +49,7 @@ export async function createFeeAction(_: ActionState, formData: FormData): Promi
     p_max_fee: d.maxFee === "" ? null : d.maxFee,
     p_min_send_amount: d.minSend,
     p_max_send_amount: d.maxSend,
+    p_payout_currency: d.payoutCurrency,
   });
   if (error) return { error: rpcErrorMessage(error), values };
   revalidatePath("/admin/tasas");
@@ -57,6 +59,7 @@ export async function createFeeAction(_: ActionState, formData: FormData): Promi
 const rateSchema = z
   .object({
     currency: z.enum(["EUR", "USD"]),
+    payoutCurrency: z.enum(["VES", "USDT"]).default("VES"),
     mode: z.enum(["manual", "margin"]),
     rate: z.union([z.literal(""), decimal(8, "Tasa no válida")]).optional().default(""),
     referenceRate: z.union([z.literal(""), decimal(8, "Referencia no válida")]).optional().default(""),
@@ -91,6 +94,7 @@ export async function createRateAction(_: ActionState, formData: FormData): Prom
     p_margin_percent: d.mode === "margin" ? d.margin : null,
     p_fee_id: d.feeId,
     p_notes: d.notes,
+    p_payout_currency: d.payoutCurrency,
   });
   if (error) return { error: rpcErrorMessage(error), values };
   revalidatePath("/admin/tasas");

@@ -23,7 +23,7 @@ export default async function BeneficiaryDetail({ params }: { params: Promise<{ 
   const [{ data: b }, { data: banks }] = await Promise.all([
     supabase
       .from("beneficiaries")
-      .select("id, first_name, last_name, alias, document_type, document_last4, is_archived, created_at, beneficiary_accounts(id, version, payout_method, bank_code, account_type, account_last4, pago_movil_phone, is_current, created_at, superseded_at)")
+      .select("id, first_name, last_name, alias, document_type, document_last4, is_archived, created_at, beneficiary_accounts(id, version, payout_method, bank_code, account_type, account_last4, pago_movil_phone, crypto_network, wallet_address_hint, is_current, created_at, superseded_at)")
       .eq("id", id)
       .maybeSingle(),
     supabase.from("ve_banks").select("code, name").eq("is_active", true).order("name"),

@@ -12,7 +12,7 @@ import { requireStaff } from "@/modules/access/guards";
 import { can } from "@/modules/access/permissions";
 import { MOVEMENT_LABELS, PURPOSE_LABELS } from "@/modules/treasury/labels";
 import {
-  AccountForm, MovementForm, PurchaseForm, ReconciliationForm, ReverseMovement, ToggleAccount, TransferForm, type AccountOption,
+  AccountForm, CardAccountForm, MovementForm, PurchaseForm, ReconciliationForm, ReverseMovement, ToggleAccount, TransferForm, WalletForm, type AccountOption,
 } from "./forms";
 
 export const metadata = { title: "Tesorería" };
@@ -31,7 +31,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
 
   const [{ data: balances }, { data: accounts }, { data: movements }, { data: reservations }, { data: recons }, { data: reversed }] = await Promise.all([
     supabase.from("bank_account_balances").select("*"),
-    supabase.from("bank_accounts").select("id, name, bank_name, currency, purpose, account_masked, is_active, show_in_payment_instructions").order("currency").order("name"),
+    supabase.from("bank_accounts").select("id, name, bank_name, currency, purpose, account_masked, is_active, show_in_payment_instructions, crypto_network, collection_channel").order("currency").order("name"),
     movQuery,
     supabase.from("liquidity_reservations").select("id, amount, created_at, bank_account_id, order_id, remittance_orders(reference, status)").eq("status", "active").order("created_at"),
     supabase.from("bank_reconciliations").select("id, bank_account_id, statement_date, statement_balance, computed_balance, difference, status, note, created_at").order("created_at", { ascending: false }).limit(20),
@@ -42,8 +42,8 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
   const reversedIds = new Set((reversed ?? []).map((r) => r.reversal_of_id));
   const manage = can(access, "treasury.manage");
   const adjust = can(access, "ledger.adjust");
-  const options: AccountOption[] = (accounts ?? []).map((a) => ({ id: a.id, name: a.name, currency: a.currency, purpose: a.purpose, isActive: a.is_active }));
-  const totals = (["EUR", "USD", "VES"] as const).map((c) => {
+  const options: AccountOption[] = (accounts ?? []).map((a) => ({ id: a.id, name: a.name, currency: a.currency, purpose: a.purpose, isActive: a.is_active, network: a.crypto_network }));
+  const totals = (["EUR", "USD", "VES", "USDT"] as const).map((c) => {
     const rows = (balances ?? []).filter((b) => b.currency === c && b.is_active);
     const sum = (k: "current_balance" | "reserved" | "available") => rows.reduce((a, r) => a + Number(r[k]), 0);
     return { c, current: sum("current_balance"), reserved: sum("reserved"), available: sum("available") };
@@ -53,7 +53,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title="Tesorería" description="Saldos calculados a partir de movimientos inmutables. Entorno DEMO: son registros, no órdenes bancarias." />
-      <div className="mb-6 grid gap-4 md:grid-cols-3" data-testid="treasury-totals">
+      <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4" data-testid="treasury-totals">
         {totals.map((t) => (
           <Card key={t.c}>
             <CardHeader className="pb-2"><CardDescription>Disponible {t.c}</CardDescription><CardTitle className="text-2xl tabular" data-testid={`available-${t.c}`}>{formatMoney(t.available, t.c)}</CardTitle></CardHeader>
@@ -82,9 +82,9 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
                 <TableRow key={a.id} data-account={a.name}>
                   <TableCell className="pl-6">
                     <Link href={`/admin/tesoreria?cuenta=${a.id}`} className="font-medium hover:underline">{a.name}</Link>
-                    <p className="text-xs text-muted-foreground">{a.bank_name}{a.account_masked ? ` · ${a.account_masked}` : ""}</p>
+                    <p className="text-xs text-muted-foreground">{a.crypto_network ? `USDT · red ${a.crypto_network}` : a.bank_name}{a.account_masked ? ` · ${a.account_masked}` : ""}</p>
                   </TableCell>
-                  <TableCell className="text-sm">{PURPOSE_LABELS[a.purpose] ?? a.purpose}{a.show_in_payment_instructions && <Badge variant="secondary" className="ml-2">Instrucciones</Badge>}</TableCell>
+                  <TableCell className="text-sm">{PURPOSE_LABELS[a.purpose] ?? a.purpose}{a.collection_channel === "card" && <Badge variant="secondary" className="ml-2">Tarjeta</Badge>}{a.show_in_payment_instructions && <Badge variant="secondary" className="ml-2">Instrucciones</Badge>}</TableCell>
                   <TableCell className="text-right tabular">{formatMoney(b?.current_balance ?? 0, cur)}</TableCell>
                   <TableCell className="text-right tabular">{formatMoney(b?.reserved ?? 0, cur)}</TableCell>
                   <TableCell className="text-right font-medium tabular">{formatMoney(b?.available ?? 0, cur)}</TableCell>
@@ -103,7 +103,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
 
       {(reservations ?? []).length > 0 && (
         <Card className="mb-6">
-          <CardHeader><CardTitle className="text-base">VES reservados para pagos aprobados</CardTitle><CardDescription>Se consumen al registrar el pago y se liberan si la operación se reembolsa o vuelve atrás.</CardDescription></CardHeader>
+          <CardHeader><CardTitle className="text-base">Liquidez reservada para pagos aprobados</CardTitle><CardDescription>Se consumen al registrar el pago y se liberan si la operación se reembolsa o vuelve atrás.</CardDescription></CardHeader>
           <CardContent>
             <ul className="divide-y rounded-lg border text-sm" data-testid="reservations">
               {reservations!.map((r) => {
@@ -112,7 +112,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
                   <li key={r.id} className="flex flex-wrap justify-between gap-2 px-4 py-2">
                     <Link href={`/admin/operaciones/${r.order_id}`} className="font-mono text-xs hover:underline">{o?.reference}</Link>
                     <span className="text-muted-foreground">{name.get(r.bank_account_id)}</span>
-                    <span className="tabular font-medium">{formatMoney(r.amount, "VES")}</span>
+                    <span className="tabular font-medium">{formatMoney(r.amount, ((accounts ?? []).find((a) => a.id === r.bank_account_id)?.currency ?? "VES") as CurrencyCode)}</span>
                   </li>
                 );
               })}
@@ -173,11 +173,13 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
 
       {manage && (
         <div className="mb-6 grid gap-4 xl:grid-cols-2">
-          <Card><CardHeader><CardTitle className="text-base">Compra de liquidez VES</CardTitle><CardDescription>Conversión EUR/USD → VES realizada fuera de la plataforma.</CardDescription></CardHeader><CardContent><PurchaseForm accounts={options} /></CardContent></Card>
+          <Card><CardHeader><CardTitle className="text-base">Compra de liquidez VES / USDT</CardTitle><CardDescription>Conversión EUR/USD → VES o USDT realizada fuera de la plataforma.</CardDescription></CardHeader><CardContent><PurchaseForm accounts={options} /></CardContent></Card>
           <Card><CardHeader><CardTitle className="text-base">Gasto bancario o ajuste</CardTitle><CardDescription>Los ajustes requieren permiso contable.</CardDescription></CardHeader><CardContent><MovementForm accounts={options} canAdjust={adjust} canOverride={can(access, "treasury.override_negative")} /></CardContent></Card>
           <Card><CardHeader><CardTitle className="text-base">Conciliar con extracto</CardTitle><CardDescription>Compara el saldo del banco con el calculado al cierre del día.</CardDescription></CardHeader><CardContent><ReconciliationForm accounts={options} today={today} /></CardContent></Card>
           <Card><CardHeader><CardTitle className="text-base">Traspaso entre cuentas</CardTitle><CardDescription>Misma moneda.</CardDescription></CardHeader><CardContent><TransferForm accounts={options} /></CardContent></Card>
-          <Card className="xl:col-span-2"><CardHeader><CardTitle className="text-base">Nueva cuenta</CardTitle></CardHeader><CardContent><AccountForm /></CardContent></Card>
+          <Card className="xl:col-span-2"><CardHeader><CardTitle className="text-base">Nueva cuenta bancaria</CardTitle></CardHeader><CardContent><AccountForm /></CardContent></Card>
+          <Card><CardHeader><CardTitle className="text-base">Nueva wallet USDT (pagos)</CardTitle><CardDescription>Desde la que se envían los USDT a los beneficiarios.</CardDescription></CardHeader><CardContent><WalletForm /></CardContent></Card>
+          <Card><CardHeader><CardTitle className="text-base">Cuenta de cobros con tarjeta (Stripe)</CardTitle><CardDescription>Necesaria para ofrecer pago con tarjeta en esa moneda.</CardDescription></CardHeader><CardContent><CardAccountForm /></CardContent></Card>
         </div>
       )}
 

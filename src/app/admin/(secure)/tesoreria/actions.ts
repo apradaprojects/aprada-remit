@@ -58,6 +58,41 @@ export async function createAccountAction(_: ActionState, formData: FormData): P
   }), "Cuenta creada.", values);
 }
 
+const walletSchema = z.object({
+  name: text(3, 80),
+  network: z.enum(["TRON", "ETHEREUM"]),
+  addressMasked: z.string().trim().min(6, "Mínimo 6 caracteres").max(20, "Máximo 20 caracteres (solo una versión abreviada, p. ej. TXyz…9AbC)"),
+  openingBalance: money,
+});
+
+export async function createWalletAction(_: ActionState, formData: FormData): Promise<ActionState> {
+  const values = formValues(formData);
+  const p = walletSchema.safeParse(values);
+  if (!p.success) return { fieldErrors: zodFieldErrors(p.error.issues), values };
+  const d = p.data;
+  const supabase = await createClient();
+  return run("treasury.manage", () => supabase.rpc("admin_create_crypto_wallet", {
+    p_name: d.name, p_network: d.network, p_address_masked: d.addressMasked, p_opening_balance: d.openingBalance,
+  }), "Wallet USDT creada.", values);
+}
+
+const cardAccountSchema = z.object({
+  name: text(3, 80),
+  currency: z.enum(["EUR", "USD"]),
+  openingBalance: money,
+});
+
+export async function createCardAccountAction(_: ActionState, formData: FormData): Promise<ActionState> {
+  const values = formValues(formData);
+  const p = cardAccountSchema.safeParse(values);
+  if (!p.success) return { fieldErrors: zodFieldErrors(p.error.issues), values };
+  const d = p.data;
+  const supabase = await createClient();
+  return run("treasury.manage", () => supabase.rpc("admin_create_card_account", {
+    p_name: d.name, p_currency: d.currency, p_opening_balance: d.openingBalance,
+  }), "Cuenta de cobros con tarjeta creada.", values);
+}
+
 export async function toggleAccountAction(_: ActionState, formData: FormData): Promise<ActionState> {
   const id = z.uuid().safeParse(formData.get("accountId"));
   if (!id.success) return { error: "Solicitud no válida." };
@@ -99,7 +134,7 @@ export async function recordMovementAction(_: ActionState, formData: FormData): 
 const purchaseSchema = z.object({
   fromAccount: z.uuid("Elige la cuenta de origen"),
   amountOut: money,
-  toAccount: z.uuid("Elige la cuenta VES"),
+  toAccount: z.uuid("Elige la cuenta VES o la wallet USDT"),
   amountIn: money,
   description: z.string().trim().max(200).optional().default(""),
   externalReference: z.string().trim().max(60).optional().default(""),

@@ -9,7 +9,8 @@ import { revealPayoutDetailsAction } from "../actions";
 
 const LABELS: Record<string, string> = {
   method: "Método", bank: "Banco", accountType: "Tipo de cuenta", accountNumber: "Número de cuenta",
-  phone: "Teléfono Pago Móvil", holderDocument: "Documento del titular", amountVes: "Importe a pagar", reference: "Concepto",
+  phone: "Teléfono Pago Móvil", holderDocument: "Documento del titular", amount: "Importe a pagar", reference: "Concepto",
+  network: "Red", walletAddress: "Dirección de la wallet",
 };
 
 /** Muestra los datos completos de cobro del beneficiario. Cada consulta queda auditada. */

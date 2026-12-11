@@ -6,15 +6,18 @@ export type BeneficiarySnapshot = {
   document_type: string;
   document_last4: string;
   payout_method: string;
-  bank_code: string;
+  bank_code: string | null;
   bank_name: string | null;
-  account_type: string;
+  account_type: string | null;
+  crypto_network?: string | null;
+  wallet_address_hint?: string | null;
   account_last4: string | null;
   pago_movil_phone_masked: string | null;
   account_version: number;
 };
 
 export type PaymentInstructions = {
+  method?: "bank_transfer" | "card";
   bank: string;
   holder: string;
   amount: number | string;
@@ -25,9 +28,11 @@ export type PaymentInstructions = {
 
 /** Nombre del beneficiario y cuenta tal como quedaron congelados al crear la orden (enmascarados) */
 export function describeSnapshot(s: BeneficiarySnapshot) {
-  const bank = s.bank_name ?? s.bank_code;
+  const bank = s.bank_name ?? s.bank_code ?? "—";
   const account =
-    s.payout_method === "pago_movil"
+    s.payout_method === "crypto_wallet"
+      ? `Wallet USDT · ${s.crypto_network === "ETHEREUM" ? "Ethereum (ERC-20)" : "TRON (TRC-20)"} · ${s.wallet_address_hint ?? "—"}`
+      : s.payout_method === "pago_movil"
       ? `Pago Móvil · ${bank} · ${s.pago_movil_phone_masked ?? "—"}`
       : `${s.account_type === "ahorro" ? "Ahorro" : "Corriente"} · ${bank} · ${maskIdentifier(s.account_last4)}`;
   return {

@@ -39,13 +39,13 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <KpiCard label="Operaciones hoy" value={String(m.todayCount)} icon={Clock} />
             <KpiCard label="Necesitan intervención" value={String(m.pendingCount)} icon={Hourglass} tone={m.pendingCount ? "warning" : "default"} />
-            <KpiCard label="Pendientes de pagar en VE" value={String(m.toPayCount)} icon={ArrowDownToLine} />
+            <KpiCard label="Pendientes de pagar al beneficiario" value={String(m.toPayCount)} icon={ArrowDownToLine} />
             <KpiCard label="Completadas hoy" value={String(m.completedCount)} icon={CheckCircle2} tone="success" />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <KpiCard label="Volumen EUR hoy" value={formatMoney(m.volume.EUR, "EUR")} icon={Coins} />
             <KpiCard label="Volumen USD hoy" value={formatMoney(m.volume.USD, "USD")} icon={Coins} />
-            <KpiCard label="Equivalente VES hoy" value={formatMoney(m.volume.VES, "VES")} icon={Coins} />
+            <KpiCard label="A pagar hoy (VES · USDT)" value={`${formatMoney(m.volume.VES, "VES")} · ${formatMoney(m.volume.USDT, "USDT")}`} icon={Coins} />
             <KpiCard
               label="Pendiente de confirmar"
               value={`${formatMoney(m.pendingToConfirm.EUR, "EUR")} · ${formatMoney(m.pendingToConfirm.USD, "USD")}`}
@@ -53,8 +53,8 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <KpiCard label="Liquidez VES disponible" value={formatMoney(m.vesAvailable, "VES")} icon={Landmark} tone="success" />
-            <KpiCard label="VES comprometidos (reservas)" value={formatMoney(m.vesReserved, "VES")} icon={Lock} />
+            <KpiCard label="Liquidez disponible (VES · USDT)" value={`${formatMoney(m.vesAvailable, "VES")} · ${formatMoney(m.usdtAvailable, "USDT")}`} icon={Landmark} tone="success" />
+            <KpiCard label="Comprometido en reservas" value={`${formatMoney(m.vesReserved, "VES")} · ${formatMoney(m.usdtReserved, "USDT")}`} icon={Lock} />
             <KpiCard
               label="Comisión + margen (acumulado)"
               value={`${formatMoney(Number(m.feeIncome.EUR) + Number(m.fxMargin.EUR), "EUR")} · ${formatMoney(Number(m.feeIncome.USD) + Number(m.fxMargin.USD), "USD")}`}
@@ -105,11 +105,11 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
                 <CardDescription>Solo un administrador financiero puede activarla.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                {(["EUR", "USD"] as const).map((c) => {
-                  const r = m.activeRates.find((x) => x.currency === c);
+                {([["EUR", "VES"], ["USD", "VES"], ["EUR", "USDT"], ["USD", "USDT"]] as const).map(([c, pay]) => {
+                  const r = m.activeRates.find((x) => x.currency === c && x.payout === pay);
                   return (
-                    <div key={c} className="flex items-center justify-between rounded-lg border px-3 py-2.5">
-                      <span className="text-sm font-medium">{c} → VES</span>
+                    <div key={`${c}-${pay}`} className="flex items-center justify-between rounded-lg border px-3 py-2.5">
+                      <span className="text-sm font-medium">{c} → {pay}</span>
                       {r ? (
                         <span className="tabular text-sm font-semibold">{formatRate(r.rate)}</span>
                       ) : (

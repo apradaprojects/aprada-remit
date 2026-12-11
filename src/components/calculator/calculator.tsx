@@ -28,13 +28,16 @@ const intl = { es: "es-ES", en: "en-US" } as const;
 
 export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale: "es" | "en" }) {
   const [currency, setCurrency] = useState<"EUR" | "USD">("EUR");
+  const [payout, setPayout] = useState<"VES" | "USDT">("VES");
   const [amount, setAmount] = useState("100");
   const [preview, setPreview] = useState<Preview | null>(null);
   const [loading, setLoading] = useState(false);
 
   const fmt = useMemo(
     () => (value: string, cur: string) =>
-      new Intl.NumberFormat(intl[locale], {
+      cur === "USDT"
+        ? `${new Intl.NumberFormat(intl[locale], { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value))} USDT`
+        : new Intl.NumberFormat(intl[locale], {
         style: "currency",
         currency: cur,
         currencyDisplay: cur === "VES" ? "code" : "symbol",
@@ -52,7 +55,7 @@ export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale:
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api/public/quote-preview?currency=${currency}&amount=${normalized}`, {
+        const res = await fetch(`/api/public/quote-preview?currency=${currency}&payout=${payout}&amount=${normalized}`, {
           signal: controller.signal,
           cache: "no-store",
         });
@@ -67,7 +70,7 @@ export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale:
       clearTimeout(timer);
       controller.abort();
     };
-  }, [currency, normalized, valid]);
+  }, [currency, payout, normalized, valid]);
 
   const ok = preview && preview.available && !("outOfRange" in preview && preview.outOfRange) ? preview : null;
 
@@ -116,9 +119,28 @@ export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale:
         </div>
 
         <div className="rounded-lg bg-navy-900 p-3 text-white">
-          <p className="text-xs text-white/60">{t.theyReceive}</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs text-white/60">{t.theyReceive}</p>
+            <div role="radiogroup" aria-label={locale === "es" ? "Moneda de cobro" : "Payout currency"} className="flex shrink-0 rounded-md bg-white/10 p-0.5">
+              {(["VES", "USDT"] as const).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={payout === c}
+                  onClick={() => setPayout(c)}
+                  className={cn(
+                    "rounded px-2.5 py-1 text-xs font-medium transition-colors",
+                    payout === c ? "bg-white text-navy-900" : "text-white/70",
+                  )}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          </div>
           <p className="tabular mt-1 text-3xl font-semibold tracking-tight" aria-live="polite">
-            {ok ? fmt(ok.receiveAmount, "VES") : "—"}
+            {ok ? fmt(ok.receiveAmount, payout) : "—"}
           </p>
         </div>
 
@@ -142,7 +164,7 @@ export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale:
           <Row label={t.amountConverted} value={ok ? fmt(ok.netAmount, currency) : "—"} />
           <Row
             label={t.rate}
-            value={ok ? `1 ${currency} = ${new Intl.NumberFormat(intl[locale], { maximumFractionDigits: 4 }).format(Number(ok.rate))} VES` : "—"}
+            value={ok ? `1 ${currency} = ${new Intl.NumberFormat(intl[locale], { maximumFractionDigits: 4 }).format(Number(ok.rate))} ${payout}` : "—"}
           />
           <Separator />
           <div className="flex items-center justify-between text-muted-foreground">
