@@ -13,7 +13,7 @@ export function RiskReviewForm({ id }: { id: string }) {
   return (
     <form action={action} className="flex flex-col items-end gap-1" data-testid="risk-review">
       <input type="hidden" name="id" value={id} />
-      <Input name="note" placeholder="Motivo de la revisión" defaultValue={state.values?.note ?? ""} className="h-8 w-64 text-xs" aria-label="Motivo de la revisión" />
+      <Input name="note" placeholder="Motivo de la revisión" defaultValue={state.values?.note ?? ""} className="h-8 w-52 text-xs" aria-label="Motivo de la revisión" />
       <label className="flex items-center gap-2 text-xs"><Checkbox name="incident" />Abrir incidencia de fraude</label>
       {state.error && <p className="max-w-64 text-right text-xs text-destructive">{state.error}</p>}
       <div className="flex gap-1">

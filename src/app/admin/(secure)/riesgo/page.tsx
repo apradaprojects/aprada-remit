@@ -58,11 +58,11 @@ export default async function RiskPage({ searchParams }: { searchParams: Promise
                     <div className="font-mono text-xs">{r.reference}</div>
                     <div className="text-xs text-muted-foreground">{formatMadrid(r.created_at)}</div>
                   </TableCell>
-                  <TableCell className="max-w-80 align-top">
+                  <TableCell className="min-w-56 max-w-72 whitespace-normal align-top">
                     <div className="font-medium" title={rule.help}>{rule.label}</div>
                     <div className="text-xs text-muted-foreground">{r.summary}</div>
                   </TableCell>
-                  <TableCell className="align-top text-sm">
+                  <TableCell className="max-w-56 whitespace-normal break-all align-top text-sm">
                     {user?.email && (can(access, "clients.read") ? <Link href={`/admin/clientes/${r.user_id}`} className="hover:underline">{user.email}</Link> : user.email)}
                     {ord && <div><Link href={`/admin/operaciones/${r.order_id}`} className="text-xs text-brand-700 hover:underline">{ord.reference}</Link></div>}
                   </TableCell>

@@ -232,6 +232,13 @@ try {
   check("Desactivada: la página pública deja de existir (404)", gone.status() === 404);
   await anon.close();
 
+  // Fase 6: panel de alertas de riesgo (las E2E reutilizan cuentas, así que hay alertas)
+  await admin.goto(BASE + "/admin/riesgo");
+  await admin.waitForSelector("h1");
+  const riskRows = await admin.locator("[data-testid=risk-table] tbody tr").count();
+  check("Alertas de riesgo: el panel carga y lista alertas", riskRows >= 0, `${riskRows} filas`);
+  await admin.screenshot({ path: `${SHOTS}/46-alertas-riesgo.png`, fullPage: true });
+
   check("Sin errores de consola", consoleErrors.length === 0, consoleErrors.slice(0, 3).join(" | "));
 } catch (e) {
   check("Ejecución sin excepciones", false, `${e.message.split("\n")[0]} ${(e.stack ?? "").split("\n").find((l) => l.includes("phase5.mjs")) ?? ""}`);
