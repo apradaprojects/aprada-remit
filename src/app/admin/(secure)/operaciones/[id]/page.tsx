@@ -260,6 +260,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               <p className="font-medium">{profile ? `${profile.first_name} ${profile.last_name}` : "—"}</p>
               <p className="text-muted-foreground">{client?.email ?? "—"}</p>
               {can(access, "clients.read") && <Link href={`/admin/clientes/${o.user_id}`} className="text-navy-800 hover:underline">Ver ficha</Link>}
+              {can(access, "clients.read") && <Link href={`/admin/clientes/${o.user_id}/vista?op=${o.id}`} className="ml-3 text-navy-800 hover:underline">Ver como el cliente</Link>}
             </CardContent>
           </Card>
           <Card>

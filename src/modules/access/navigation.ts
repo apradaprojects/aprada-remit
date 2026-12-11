@@ -13,6 +13,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin", label: "Dashboard", icon: "LayoutDashboard", permission: "dashboard.read", phase: 4, group: "general" },
   { href: "/admin/operaciones", label: "Operaciones", icon: "ArrowLeftRight", permission: "orders.read", phase: 3, group: "operaciones" },
   { href: "/admin/clientes", label: "Clientes", icon: "Users", permission: "clients.read", phase: 2, group: "operaciones" },
+  { href: "/admin/vista-cliente", label: "Vista del cliente", icon: "Eye", permission: "clients.read", phase: 7, group: "operaciones" },
   { href: "/admin/beneficiarios", label: "Beneficiarios", icon: "Contact", permission: "beneficiaries.read", phase: 2, group: "operaciones" },
   { href: "/admin/incidencias", label: "Incidencias", icon: "TriangleAlert", permission: "incidents.read", phase: 4, group: "operaciones" },
   { href: "/admin/fx", label: "FX Control", icon: "Activity", permission: "fx.read", phase: 5, group: "finanzas" },

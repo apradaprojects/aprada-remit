@@ -1,6 +1,7 @@
 import {
-  AlertTriangle, ArrowDownToLine, CheckCircle2, Clock, Coins, Hourglass, Landmark, Lock, Percent, Wallet,
+  AlertTriangle, ArrowDownToLine, CheckCircle2, Clock, Coins, ExternalLink, Eye, Hourglass, Landmark, Lock, Percent, Wallet,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { ActivityChart } from "@/components/admin/activity-chart";
 import { KpiCard } from "@/components/admin/kpi-card";
 import { PageHeader } from "@/components/admin/page-header";
@@ -24,7 +25,18 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
 
   return (
     <>
-      <PageHeader title="Panel general" description="Visión del día en tiempo real (Europe/Madrid)." />
+      <PageHeader
+        title="Panel general"
+        description="Visión del día en tiempo real (Europe/Madrid)."
+        actions={
+          <div className="flex flex-wrap gap-2" data-testid="client-view-shortcuts">
+            <Button asChild variant="outline"><a href="/" target="_blank" rel="noopener noreferrer"><ExternalLink />Web pública</a></Button>
+            {access.permissions.includes("clients.read") && (
+              <Button asChild variant="secondary"><Link href="/admin/vista-cliente"><Eye />Ver como cliente</Link></Button>
+            )}
+          </div>
+        }
+      />
       {denied && (
         <Alert variant="destructive" className="mb-6">
           <AlertTriangle />

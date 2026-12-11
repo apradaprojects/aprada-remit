@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Activity, ArrowLeftRight, BookOpen, Contact, FileText, Landmark, LayoutDashboard, Percent,
+  Activity, ArrowLeftRight, BookOpen, Contact, Eye, FileText, Landmark, LayoutDashboard, Percent,
   ScrollText, Share2, ShieldAlert, ShieldCheck, TriangleAlert, Users, type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
@@ -10,7 +10,7 @@ import type { AdminNavItem } from "@/modules/access/navigation";
 import { NAV_GROUP_LABELS } from "@/modules/access/navigation";
 
 const ICONS: Record<string, LucideIcon> = {
-  Activity, ArrowLeftRight, BookOpen, Contact, FileText, Landmark, LayoutDashboard, Percent,
+  Activity, ArrowLeftRight, BookOpen, Contact, Eye, FileText, Landmark, LayoutDashboard, Percent,
   ScrollText, Share2, ShieldAlert, ShieldCheck, TriangleAlert, Users,
 };
 

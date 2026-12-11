@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FileText } from "lucide-react";
+import { ArrowLeft, Eye, FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/admin/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,7 +38,12 @@ export default async function ClientDetail({ params }: { params: Promise<{ id: s
   return (
     <>
       <Link href="/admin/clientes" className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" />Clientes</Link>
-      <PageHeader title={p ? `${p.first_name} ${p.last_name}` : u.email} description={`${u.email} · alta ${formatMadrid(u.created_at)}`} actions={<Badge variant={KYC_TONE[kyc]}>KYC: {kyc}</Badge>} />
+      <PageHeader title={p ? `${p.first_name} ${p.last_name}` : u.email} description={`${u.email} · alta ${formatMadrid(u.created_at)}`} actions={
+        <div className="flex items-center gap-2">
+          <Badge variant={KYC_TONE[kyc]}>KYC: {kyc}</Badge>
+          <Button asChild size="sm" variant="secondary"><Link href={`/admin/clientes/${id}/vista`}><Eye />Ver como el cliente</Link></Button>
+        </div>
+      } />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

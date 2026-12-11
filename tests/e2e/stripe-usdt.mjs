@@ -7,7 +7,7 @@
  * el personal confirma fondos, ve la wallet completa y registra el hash; contabilidad cuadrada.
  * Stripe: sin claves de prueba configuradas la tarjeta aparece como no disponible (no se inventa nada).
  */
-import { createCipheriv, createHash, createHmac, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import pg from "pg";
 import sharp from "sharp";
@@ -303,6 +303,28 @@ try {
   check("El cliente ve el envío USDT con enlace al explorador",
     (await page.locator(`a[href="https://tronscan.org/#/transaction/${hash.toLowerCase()}"]`).count()) === 1);
   await page.screenshot({ path: `${SHOTS}/47-cliente-usdt-enviado.png`, fullPage: true });
+
+  // =================== Vista del cliente (solo lectura, auditada) ===================
+  await admin.goto(BASE + "/admin");
+  await admin.getByTestId("client-view-shortcuts").getByRole("link", { name: "Ver como cliente" }).click();
+  await admin.waitForURL("**/admin/vista-cliente");
+  await admin.fill("input[name=q]", ord.reference);
+  await admin.getByRole("button", { name: "Buscar" }).click();
+  await admin.waitForURL(`**/admin/clientes/${clientRow.id}/vista?op=${orderId}`);
+  await admin.getByTestId("client-view-banner").waitFor();
+  const timelineText = await admin.getByTestId("client-view-timeline").innerText();
+  check("Vista del cliente desde el panel: busca por referencia y abre su operación",
+    /Transferencia realizada/.test(timelineText) && (await admin.getByTestId("client-view-kyc").innerText()).length > 0, timelineText.replace(/\s+/g, " ").slice(0, 100));
+  const viewText = await admin.getByTestId("client-view").innerText();
+  check("Vista del cliente sin datos internos (ni wallet completa ni margen)", !viewText.includes(wallet) && !/margen/i.test(viewText));
+  check("Vista del cliente sin acciones (botón de envío deshabilitado, sin formularios)",
+    (await admin.getByTestId("client-view").locator("form").count()) === 0 && (await admin.getByTestId("client-view").getByRole("button", { name: "Nuevo envío" }).isDisabled()));
+  const { rows: audits } = await db.query("select actor_id from public.audit_logs where action = 'client.view_as' and entity_id = $1", [clientRow.id]);
+  check("Cada apertura queda en la auditoría con el autor", audits.length >= 1 && audits.every((a) => a.actor_id === adminRow.id), `${audits.length} registro(s)`);
+  await admin.screenshot({ path: `${SHOTS}/48-vista-cliente.png`, fullPage: true });
+  await admin.goto(BASE + "/admin/vista-cliente?q=" + encodeURIComponent(clientEmail.split("@")[0]));
+  await admin.waitForURL(`**/admin/clientes/${clientRow.id}/vista`);
+  check("Búsqueda por email abre la vista del cliente", true);
 
   check("Sin errores de consola", consoleErrors.length === 0, consoleErrors.slice(0, 3).join(" | "));
 } catch (e) {
