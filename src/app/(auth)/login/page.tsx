@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Acceder" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { t } = await getDictionary();
-  const { next, reset } = await searchParams;
+  const { next, reset, expirada } = await searchParams;
   return (
     <div className="w-full max-w-sm space-y-6">
       <div className="space-y-1.5 text-center">
@@ -17,6 +17,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </div>
       {reset === "1" && (
         <p className="rounded-lg border border-success/20 bg-success-soft px-4 py-3 text-sm text-success">Contraseña actualizada. Accede con la nueva.</p>
+      )}
+      {expirada === "1" && (
+        <p className="rounded-lg border bg-muted px-4 py-3 text-sm text-muted-foreground">Tu sesión se ha cerrado por seguridad (inactividad o más de 24 horas). Vuelve a acceder.</p>
       )}
       <LoginForm t={t.auth} next={safeInternalPath(next, "") ?? ""} />
       <p className="text-center text-sm">

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/modules/access/guards";
 import { ROLES } from "@/modules/access/permissions";
+import { rpcErrorMessage } from "@/modules/security/rpc-error";
 
 export type StaffActionState = { error?: string; ok?: string };
 
@@ -24,7 +25,7 @@ export async function assignRoleAction(_: StaffActionState, formData: FormData):
   if (!user) return { error: "No existe ningún usuario registrado con ese correo." };
 
   const { error } = await supabase.rpc("admin_assign_role", { p_user_id: user.id, p_role_code: parsed.data.role });
-  if (error) return { error: error.message };
+  if (error) return { error: rpcErrorMessage(error) };
   revalidatePath("/admin/equipo");
   return { ok: "Rol asignado." };
 }
@@ -35,6 +36,6 @@ export async function revokeRoleAction(formData: FormData) {
   const role = z.enum(ROLES).parse(formData.get("role"));
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_revoke_role", { p_user_id: userId, p_role_code: role });
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(rpcErrorMessage(error));
   revalidatePath("/admin/equipo");
 }
