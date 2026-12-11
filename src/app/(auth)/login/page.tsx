@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDictionary } from "@/lib/i18n";
+import { safeInternalPath } from "@/lib/safe-path";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Acceder" };
@@ -17,7 +18,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       {reset === "1" && (
         <p className="rounded-lg border border-success/20 bg-success-soft px-4 py-3 text-sm text-success">Contraseña actualizada. Accede con la nueva.</p>
       )}
-      <LoginForm t={t.auth} next={typeof next === "string" ? next : ""} />
+      <LoginForm t={t.auth} next={safeInternalPath(next, "") ?? ""} />
       <p className="text-center text-sm">
         <Link href="/recuperar" className="text-muted-foreground underline-offset-4 hover:underline">¿Has olvidado tu contraseña?</Link>
       </p>
