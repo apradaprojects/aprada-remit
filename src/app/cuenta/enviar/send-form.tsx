@@ -23,13 +23,15 @@ export function SendForm({
   beneficiaries,
   initialBeneficiary,
   initialKey,
+  initialCurrency = "EUR",
 }: {
   beneficiaries: Array<{ id: string; label: string; payout: "VES" | "USDT" }>;
   initialBeneficiary?: string;
   initialKey: string;
+  initialCurrency?: "EUR" | "USD" | "CAD";
 }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(createQuoteAction, {});
-  const [currency, setCurrency] = useState(state.values?.currency ?? "EUR");
+  const [currency, setCurrency] = useState(state.values?.currency ?? initialCurrency);
   const firstBen = beneficiaries.find((b) => b.id === initialBeneficiary) ?? beneficiaries[0];
   const [payout, setPayout] = useState<"VES" | "USDT">(
     (state.values?.payoutCurrency as "VES" | "USDT" | undefined) ?? firstBen?.payout ?? "VES",
@@ -62,7 +64,7 @@ export function SendForm({
   }, [currency, payout, normalized, validAmount]);
 
   const shown = validAmount ? preview : null;
-  const cur = currency as "EUR" | "USD";
+  const cur = currency as "EUR" | "USD" | "CAD";
   const ready = shown?.available && !("outOfRange" in shown && shown.outOfRange);
 
   return (
@@ -75,6 +77,7 @@ export function SendForm({
             <NativeSelect id="currency" name="currency" value={currency} onChange={(e) => { setCurrency(e.target.value); setKey(newKey()); }}>
               <option value="EUR">EUR €</option>
               <option value="USD">USD $</option>
+              <option value="CAD">CAD $</option>
             </NativeSelect>
           </div>
           <div className="space-y-2">

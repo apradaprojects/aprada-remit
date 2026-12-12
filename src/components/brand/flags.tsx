@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /** Banderas y monedas en SVG simple (los emojis de bandera no se ven en Windows). */
-export function CurrencyFlag({ code, className }: { code: "EUR" | "USD" | "VES" | "USDT"; className?: string }) {
+export function CurrencyFlag({ code, className }: { code: "EUR" | "USD" | "CAD" | "VES" | "USDT"; className?: string }) {
   const cls = cn("size-6 shrink-0 rounded-full ring-1 ring-black/5", className);
   switch (code) {
     case "EUR":
@@ -26,6 +26,23 @@ export function CurrencyFlag({ code, className }: { code: "EUR" | "USD" | "VES" 
               <rect key={i} y={i * 1.85} width="24" height="1.85" fill="#d22f3c" />
             ))}
             <rect width="11" height="11" fill="#2a3f8f" />
+          </g>
+        </svg>
+      );
+    case "CAD":
+      return (
+        <svg viewBox="0 0 24 24" className={cls} aria-hidden>
+          <defs>
+            <clipPath id="flag-ca"><circle cx="12" cy="12" r="12" /></clipPath>
+          </defs>
+          <g clipPath="url(#flag-ca)">
+            <rect width="24" height="24" fill="#fff" />
+            <rect width="6" height="24" fill="#d52b1e" />
+            <rect x="18" width="6" height="24" fill="#d52b1e" />
+            <path
+              d="M12 5.2l1.1 2.2 1.2-.6-.5 3 1.7-1.6.4 1.2 1.6-.3-.6 1.9.8.4-2.9 2.3.3 1-2.6-.4V18h-.9v-3.7l-2.6.4.3-1-2.9-2.3.8-.4-.6-1.9 1.6.3.4-1.2 1.7 1.6-.5-3 1.2.6z"
+              fill="#d52b1e"
+            />
           </g>
         </svg>
       );

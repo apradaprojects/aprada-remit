@@ -40,7 +40,7 @@ export type DailyReportSummary = {
   sources: ReportSource[];
   usd_gap: { min_source: string; min_value: number; max_source: string; max_value: number; gap_percent: number } | null;
   commercial_rates: { currency: string; rate: number; reference_rate: number | null; reference_source: string | null; margin_percent: number; activated_at: string }[];
-  proposals: Partial<Record<"EUR" | "USD", Proposal>>;
+  proposals: Partial<Record<"EUR" | "USD" | "CAD", Proposal>>;
   activity: {
     date: string;
     orders_created: number;

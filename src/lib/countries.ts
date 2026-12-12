@@ -1,7 +1,8 @@
-// Países de residencia admitidos (corredores Europa / EE. UU.). Ampliable.
+// Países de residencia admitidos (corredores Europa / EE. UU. / Canadá). Ampliable.
 export const RESIDENCE_COUNTRIES: Array<[code: string, es: string, en: string]> = [
   ["ES", "España", "Spain"],
   ["US", "Estados Unidos", "United States"],
+  ["CA", "Canadá", "Canada"],
   ["PT", "Portugal", "Portugal"],
   ["IT", "Italia", "Italy"],
   ["FR", "Francia", "France"],
@@ -13,7 +14,7 @@ export const RESIDENCE_COUNTRIES: Array<[code: string, es: string, en: string]> 
 
 // Países emisores de documento (residentes en Europa/EE. UU., muchos con pasaporte venezolano)
 export const DOCUMENT_COUNTRIES: Array<[string, string]> = [
-  ["ES", "España"], ["VE", "Venezuela"], ["US", "Estados Unidos"], ["CO", "Colombia"], ["PT", "Portugal"],
+  ["ES", "España"], ["VE", "Venezuela"], ["US", "Estados Unidos"], ["CA", "Canadá"], ["CO", "Colombia"], ["PT", "Portugal"],
   ["IT", "Italia"], ["FR", "Francia"], ["DE", "Alemania"], ["AR", "Argentina"], ["PE", "Perú"], ["CL", "Chile"],
   ["EC", "Ecuador"], ["MX", "México"], ["DO", "República Dominicana"], ["CU", "Cuba"], ["GB", "Reino Unido"],
 ];

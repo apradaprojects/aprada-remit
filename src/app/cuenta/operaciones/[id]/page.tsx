@@ -49,7 +49,7 @@ export default async function OrderPage({
 
   const status = o.status as OrderStatus;
   const badge = statusBadge(status);
-  const cur = o.source_currency as "EUR" | "USD";
+  const cur = o.source_currency as "EUR" | "USD" | "CAD";
   const pay = o.payout_currency as "VES" | "USDT";
   const isCard = o.payment_method === "card";
   const network = (o.beneficiary_snapshot as BeneficiarySnapshot).crypto_network ?? null;

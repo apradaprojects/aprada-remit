@@ -97,7 +97,7 @@ try {
   await admin.selectOption("#ac-currency", "EUR");
   await admin.selectOption("#ac-purpose", "operating");
   await admin.fill("#ac-opening", "1000");
-  await admin.getByRole("button", { name: "Crear cuenta" }).click();
+  await admin.getByRole("button", { name: "Crear cuenta", exact: true }).click();
   await admin.getByText("Cuenta creada.").waitFor();
   await admin.goto(BASE + "/admin/tesoreria");
   const accRow = admin.locator(`tr[data-account="${accName}"]`);

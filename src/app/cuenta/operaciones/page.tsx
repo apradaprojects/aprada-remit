@@ -47,7 +47,7 @@ export default async function OrdersPage() {
                   <div className="flex items-center gap-4">
                     <div className="text-right">
                       <p className="font-semibold tabular">{formatMoney(o.receive_amount, o.payout_currency as "VES" | "USDT")}</p>
-                      <p className="text-xs text-muted-foreground tabular">{formatMoney(o.send_amount, o.source_currency as "EUR" | "USD")}</p>
+                      <p className="text-xs text-muted-foreground tabular">{formatMoney(o.send_amount, o.source_currency as "EUR" | "USD" | "CAD")}</p>
                     </div>
                     <Badge variant={b.variant}>{b.label}</Badge>
                     <ArrowRight className="size-4 text-muted-foreground" />

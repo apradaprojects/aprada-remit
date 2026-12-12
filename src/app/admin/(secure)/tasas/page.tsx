@@ -11,7 +11,7 @@ import { FeeForm, RateDecision, RateForm, type FeeOption } from "./forms";
 
 export const metadata = { title: "Tasas APRADA" };
 
-const PAIRS = [["EUR", "VES"], ["USD", "VES"], ["EUR", "USDT"], ["USD", "USDT"]] as const;
+const PAIRS = [["EUR", "VES"], ["USD", "VES"], ["CAD", "VES"], ["EUR", "USDT"], ["USD", "USDT"], ["CAD", "USDT"]] as const;
 
 const STATUS = {
   draft: { label: "Borrador", variant: "muted" },
@@ -21,7 +21,7 @@ const STATUS = {
   superseded: { label: "Sustituida", variant: "outline" },
 } as const;
 
-type FeeRow = { id: string; name: string; source_currency: "EUR" | "USD"; payout_currency: "VES" | "USDT"; fixed_amount: string; percent: string; min_fee: string; max_fee: string | null; min_send_amount: string; max_send_amount: string; is_active: boolean; created_at: string };
+type FeeRow = { id: string; name: string; source_currency: "EUR" | "USD" | "CAD"; payout_currency: "VES" | "USDT"; fixed_amount: string; percent: string; min_fee: string; max_fee: string | null; min_send_amount: string; max_send_amount: string; is_active: boolean; created_at: string };
 
 export default async function RatesPage() {
   const access = await requireStaff("rates.read");

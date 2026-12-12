@@ -10,7 +10,7 @@ import { getActiveCommercialRate, getQuoteValiditySeconds } from "@/modules/rate
  * Todos los valores proceden de la configuración del servidor.
  */
 const querySchema = z.object({
-  currency: z.enum(["EUR", "USD"]),
+  currency: z.enum(["EUR", "USD", "CAD"]),
   payout: z.enum(["VES", "USDT"]).default("VES"),
   amount: z
     .string()

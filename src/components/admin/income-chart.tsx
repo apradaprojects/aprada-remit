@@ -3,7 +3,7 @@
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 /** Ingresos reconocidos (comisión + margen) por periodo, EUR y USD apilados por concepto. */
-export function IncomeChart({ data, currency }: { data: Array<{ day: string; comision: number; margen: number }>; currency: "EUR" | "USD" }) {
+export function IncomeChart({ data, currency }: { data: Array<{ day: string; comision: number; margen: number }>; currency: "EUR" | "USD" | "CAD" }) {
   const fmt = (v: number) => v.toLocaleString("es-ES", { style: "currency", currency, maximumFractionDigits: 0 });
   return (
     <div className="h-56 w-full">

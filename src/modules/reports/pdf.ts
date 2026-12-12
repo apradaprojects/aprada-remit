@@ -117,7 +117,7 @@ export async function renderDailyReportPdf(s: DailyReportSummary): Promise<Uint8
 
   // Tasas propuestas
   w.heading("Tasas propuestas (requieren creación y activación manual)");
-  for (const cur of ["EUR", "USD"] as const) {
+  for (const cur of ["EUR", "USD", "CAD"] as const) {
     const p = s.proposals[cur];
     if (!p) continue;
     if (p.status === "unavailable") {

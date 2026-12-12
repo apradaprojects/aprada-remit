@@ -89,7 +89,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                 <TableRow key={o.id} data-order-ref={o.reference}>
                   <TableCell className="pl-6 font-mono text-xs font-medium"><Link href={`/admin/operaciones/${o.id}`} className="hover:underline">{o.reference}</Link></TableCell>
                   <TableCell>{ben.name}</TableCell>
-                  <TableCell className="text-right tabular">{formatMoney(o.send_amount, o.source_currency as "EUR" | "USD")}</TableCell>
+                  <TableCell className="text-right tabular">{formatMoney(o.send_amount, o.source_currency as "EUR" | "USD" | "CAD")}</TableCell>
                   <TableCell className="text-right tabular">{formatMoney(o.receive_amount, o.payout_currency as "VES" | "USDT")}</TableCell>
                   <TableCell><Badge variant={b.variant}>{b.label}</Badge></TableCell>
                   <TableCell className="pr-6 text-xs tabular">{formatMadrid(o.updated_at)}</TableCell>

@@ -31,7 +31,7 @@ export async function ensureReportPdf(db: SupabaseClient, reportId: string): Pro
 
 export function reportEmail(summary: DailyReportSummary) {
   const date = fmtDate(summary.report_date);
-  const lines = (["EUR", "USD"] as const).map((c) => {
+  const lines = (["EUR", "USD", "CAD"] as const).map((c) => {
     const p = summary.proposals[c];
     return p?.status === "proposed" ? `${c}/VES propuesta: ${fmtRate(p.rate)} (referencia ${p.source})` : `${c}/VES: sin propuesta${p ? ` (${p.reason})` : ""}`;
   });

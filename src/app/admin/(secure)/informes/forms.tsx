@@ -62,7 +62,7 @@ export function RecipientsForm({ current }: { current: string[] }) {
   );
 }
 
-export function ProposalForm({ currency, source, margin, sources }: { currency: "EUR" | "USD"; source: string; margin: number; sources: { code: string; name: string }[] }) {
+export function ProposalForm({ currency, source, margin, sources }: { currency: "EUR" | "USD" | "CAD"; source: string; margin: number; sources: { code: string; name: string }[] }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(proposalAction, {});
   return (
     <form action={action} className="grid items-end gap-2 sm:grid-cols-[1fr_7rem_auto]" data-testid={`proposal-${currency}`}>

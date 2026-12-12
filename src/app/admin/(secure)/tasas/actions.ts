@@ -23,7 +23,7 @@ const decimal = (scale: number, msg: string) =>
 
 const feeSchema = z.object({
   name: z.string().trim().min(3, "Mínimo 3 caracteres").max(80),
-  currency: z.enum(["EUR", "USD"]),
+  currency: z.enum(["EUR", "USD", "CAD"]),
   payoutCurrency: z.enum(["VES", "USDT"]).default("VES"),
   fixedAmount: money(),
   percent: decimal(4, "Porcentaje no válido"),
@@ -58,7 +58,7 @@ export async function createFeeAction(_: ActionState, formData: FormData): Promi
 
 const rateSchema = z
   .object({
-    currency: z.enum(["EUR", "USD"]),
+    currency: z.enum(["EUR", "USD", "CAD"]),
     payoutCurrency: z.enum(["VES", "USDT"]).default("VES"),
     mode: z.enum(["manual", "margin"]),
     rate: z.union([z.literal(""), decimal(8, "Tasa no válida")]).optional().default(""),

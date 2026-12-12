@@ -12,6 +12,7 @@ import type { FxSourceAdapter } from "./types";
  *  - bybit_p2p, bitget_p2p: API P2P solo para anunciantes con clave propia → manual hasta tener credencial.
  *  - yadio: API anunciada sin términos de uso publicados → manual hasta confirmar términos.
  *  - dolarparalelo: sin API pública → manual.
+ *  - manual_cad: el BCV no publica CAD; cruce USD/VES × CAD/USD cargado a mano → manual.
  * Un adaptador nuevo solo se añade aquí cuando su API y sus términos estén verificados.
  */
 export const FX_ADAPTER_KEYS = [
@@ -25,6 +26,7 @@ export const FX_ADAPTER_KEYS = [
   "mexc_p2p",
   "yadio",
   "dolarparalelo",
+  "manual_cad",
 ] as const;
 
 export function getFxAdapter(adapterKey: string, sourceCode: string): FxSourceAdapter {

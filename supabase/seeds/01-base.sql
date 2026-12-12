@@ -11,7 +11,7 @@ insert into public.platform_settings (key, value, description) values
   ('payment_window_minutes', '120', 'Plazo para pagar una orden antes de pasar a payment_expired'),
   ('report_schedule', '{"local_time": "08:00", "timezone": "Europe/Madrid"}', 'Informe diario de divisas'),
   ('upload_limits', '{"max_bytes": 10485760, "mime": ["image/jpeg","image/png","image/webp","application/pdf"]}', 'Comprobantes'),
-  ('supported_corridors', '["EUR-VES", "USD-VES"]', 'Corredores activos')
+  ('supported_corridors', '["EUR-VES", "USD-VES", "CAD-VES"]', 'Corredores activos')
 on conflict (key) do nothing;
 
 -- Roles
@@ -144,4 +144,10 @@ insert into public.ledger_accounts (code, name, type, currency, description) val
   ('5010.USD', 'Costes de liquidez',             'expense',   'USD', null),
   ('5020.EUR', 'Costes operativos asignados',    'expense',   'EUR', null),
   ('5020.USD', 'Costes operativos asignados',    'expense',   'USD', null)
+on conflict (code) do nothing;
+
+-- Dólar canadiense (CAD): mismas cuentas que USD
+insert into public.ledger_accounts (code, name, type, currency, description)
+select replace(code, '.USD', '.CAD'), name, type, 'CAD'::public.currency_code, replace(description, 'USD', 'CAD')
+  from public.ledger_accounts where currency = 'USD'
 on conflict (code) do nothing;

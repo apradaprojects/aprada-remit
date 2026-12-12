@@ -83,7 +83,7 @@ export function PurchaseForm({ accounts }: { accounts: AccountOption[] }) {
   return (
     <form key={state.ok ?? JSON.stringify(v)} action={action} className="grid gap-3 sm:grid-cols-2" noValidate data-testid="purchase-form">
       <div className="sm:col-span-2"><Feedback state={state} /></div>
-      <AccountSelect id="lp-from" name="fromAccount" label="Paga desde (EUR/USD)" accounts={accounts} value={v.fromAccount} error={e.fromAccount} filter={(a) => a.currency === "EUR" || a.currency === "USD"} />
+      <AccountSelect id="lp-from" name="fromAccount" label="Paga desde (EUR/USD/CAD)" accounts={accounts} value={v.fromAccount} error={e.fromAccount} filter={(a) => a.currency === "EUR" || a.currency === "USD" || a.currency === "CAD"} />
       <TextField id="lp-out" name="amountOut" label="Importe entregado" inputMode="decimal" value={out} onChange={(ev) => setOut(ev.target.value)} error={e.amountOut} />
       <div className="space-y-2">
         <Label htmlFor="lp-to">Recibe en (VES o wallet USDT)</Label>

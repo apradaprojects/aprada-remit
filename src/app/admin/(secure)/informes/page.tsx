@@ -57,7 +57,7 @@ export default async function ReportsPage() {
           <CardHeader><CardTitle>Tasa propuesta</CardTitle>
             <CardDescription>Referencia × (1 − margen). Si la referencia está desactualizada, no se propone tasa.</CardDescription></CardHeader>
           <CardContent className="space-y-4">
-            {(["EUR", "USD"] as const).map((c) => {
+            {(["EUR", "USD", "CAD"] as const).map((c) => {
               const list = (sources ?? []).filter((s) => s.base_currency === c || (c === "USD" && s.base_currency === "USDT"));
               return can(access, "rates.manage") ? (
                 <ProposalForm key={c} currency={c} source={proposal[c]?.source ?? ""} margin={proposal[c]?.margin_percent ?? 3} sources={list} />

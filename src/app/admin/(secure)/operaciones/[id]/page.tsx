@@ -74,7 +74,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
 
   const status = o.status as OrderStatus;
   const badge = statusBadge(status);
-  const cur = o.source_currency as "EUR" | "USD";
+  const cur = o.source_currency as "EUR" | "USD" | "CAD";
   const pay = o.payout_currency as "VES" | "USDT";
   const network = ((o.beneficiary_snapshot as BeneficiarySnapshot).crypto_network ?? null) as "TRON" | "ETHEREUM" | null;
   const { data: card } = o.payment_method === "card"

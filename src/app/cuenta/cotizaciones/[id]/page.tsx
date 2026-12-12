@@ -61,7 +61,7 @@ export default async function QuotePage({
   const serverNow = new Date(serverTime as string).getTime();
   const expired = q.status === "expired" || (q.status === "issued" && new Date(q.expires_at).getTime() <= serverNow);
   const status = expired ? "expired" : (q.status as keyof typeof STATUS_LABEL);
-  const cur = q.source_currency as "EUR" | "USD";
+  const cur = q.source_currency as "EUR" | "USD" | "CAD";
   const pay = q.payout_currency as "VES" | "USDT";
   const kycApproved = me?.kyc_status === "approved";
   const cardAvailable = status === "issued" && kycApproved ? await cardPaymentAvailable(cur) : false;
