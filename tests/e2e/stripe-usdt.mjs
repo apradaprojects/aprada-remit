@@ -175,7 +175,7 @@ try {
   const pub = await browser.newPage({ locale: "es-ES" });
   pub.on("console", (m) => m.type() === "error" && consoleErrors.push(`[público] ${m.text()}`));
   await pub.goto(BASE + "/");
-  await pub.getByRole("radio", { name: "USDT" }).click();
+  await pub.getByLabel("Moneda que recibe").selectOption("USDT");
   await pub.getByText(/1 EUR = 1,05 USDT/).waitFor();
   const recv = await pub.locator("[aria-live=polite]").first().innerText();
   check("Calculadora pública en USDT (100 € → 101,85 USDT)", /101,85 USDT/.test(recv), recv);

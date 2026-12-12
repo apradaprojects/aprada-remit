@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, Mail, Zap } from "lucide-react";
+import { ArrowRight, CheckCircle2, Mail, Zap } from "lucide-react";
 import { Calculator } from "@/components/calculator/calculator";
 import { getDictionary } from "@/lib/i18n";
 
@@ -8,73 +8,92 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden border-b bg-gradient-to-b from-navy-50 to-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-8 sm:px-6 sm:py-12 md:grid-cols-[1.1fr_1fr] md:py-20">
-          <div className="space-y-6">
-            <p className="text-xs font-semibold tracking-[0.18em] text-navy-700 uppercase">{t.hero.eyebrow}</p>
-            <h1 className="text-3xl leading-[1.1] font-semibold tracking-tight text-navy-950 sm:text-5xl">{t.hero.title}</h1>
-            <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">{t.hero.subtitle}</p>
-            <ul className="space-y-2.5 text-sm text-navy-900">
-              {[t.hero.trust1, t.hero.trust2, t.hero.trust3].map((item) => (
-                <li key={item} className="flex items-center gap-2.5">
-                  <CheckCircle2 className="size-4 text-success" aria-hidden />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <Link href="/envio-expres" data-testid="home-express"
-              className="inline-flex items-center gap-2 rounded-lg border border-navy-200 bg-white px-4 py-2.5 text-sm font-medium text-navy-900 shadow-xs hover:bg-navy-50">
-              <Zap className="size-4 text-navy-700" aria-hidden />
-              {locale === "en" ? "One-off transfer? Send without creating a full account" : "¿Un envío puntual? Envía sin crear una cuenta completa"}
-            </Link>
-          </div>
-          <div className="md:pl-6">
-            <Calculator t={t.calculator} locale={locale} />
-          </div>
+      {/* Bloque azul de lado a lado con titular mixto (cursiva con serifa + palo seco) */}
+      <section className="relative isolate">
+        <div className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-navy-900 sm:h-[33rem]" />
+        <div aria-hidden className="remit-stripes absolute inset-x-0 top-[30rem] -z-10 h-[6.5rem] sm:top-[33rem]" />
+        <div className="mx-auto max-w-5xl px-4 pt-8 text-center text-white sm:px-6 sm:pt-12">
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/90 ring-1 ring-white/15">
+            <span className="size-1.5 rounded-full bg-[#b9f27c]" aria-hidden />
+            {t.hero.eyebrow}
+          </p>
+          <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]">
+            <span className="font-serif-display text-[1.12em]">{t.hero.headlineA}</span>
+            {t.hero.headlineB}
+            <span className="font-serif-display text-[1.12em]">{t.hero.headlineC}</span>
+            {t.hero.headlineD}
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">{t.hero.subtitle}</p>
+        </div>
+
+        <div className="relative mt-8 px-4 sm:mt-10 sm:px-6">
+          <Calculator t={t.calculator} locale={locale} />
+        </div>
+
+        <div className="mx-auto mt-8 flex max-w-5xl flex-col items-center gap-5 px-4 sm:px-6">
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2.5 text-sm text-navy-950">
+            {[t.hero.trust1, t.hero.trust2, t.hero.trust3].map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <CheckCircle2 className="size-4 text-success" aria-hidden />
+                {item}
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/envio-expres"
+            data-testid="home-express"
+            className="group inline-flex items-center gap-2 rounded-full bg-navy-50 px-5 py-3 text-sm font-semibold text-navy-900 ring-1 ring-navy-100 transition-colors hover:bg-navy-100"
+          >
+            <Zap className="size-4" aria-hidden />
+            {t.hero.express}
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </Link>
         </div>
       </section>
 
-      <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
-        <h2 className="text-2xl font-semibold tracking-tight text-navy-950">{t.how.title}</h2>
-        <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20 sm:px-6">
+        <h2 className="text-3xl font-semibold tracking-tight text-navy-950 sm:text-4xl">
+          {t.how.title}
+        </h2>
+        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {t.how.steps.map((step, i) => (
-            <li key={step.title} className="rounded-xl border p-5">
-              <span className="tabular flex size-8 items-center justify-center rounded-full bg-navy-900 text-sm font-semibold text-white">
+            <li key={step.title} className="rounded-3xl bg-navy-50 p-6">
+              <span className="tabular flex size-10 items-center justify-center rounded-full bg-navy-900 text-base font-semibold text-white">
                 {i + 1}
               </span>
-              <h3 className="mt-4 font-medium text-navy-950">{step.title}</h3>
+              <h3 className="mt-5 text-lg font-semibold text-navy-950">{step.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section id="faq" className="scroll-mt-20 border-y bg-navy-50/40">
-        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-          <h2 className="text-2xl font-semibold tracking-tight text-navy-950">{t.faq.title}</h2>
-          <div className="mt-6 divide-y rounded-xl border bg-white">
+      <section id="faq" className="scroll-mt-24 bg-[#f6f7fb]">
+        <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
+          <h2 className="text-3xl font-semibold tracking-tight text-navy-950 sm:text-4xl">{t.faq.title}</h2>
+          <div className="mt-8 space-y-3">
             {t.faq.items.map((item) => (
-              <details key={item.q} className="group px-5 py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-navy-950">
+              <details key={item.q} className="group rounded-2xl bg-white px-6 py-5 shadow-xs ring-1 ring-black/5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-navy-950">
                   {item.q}
-                  <span className="text-muted-foreground transition-transform group-open:rotate-45" aria-hidden>+</span>
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-navy-50 text-navy-900 transition-transform group-open:rotate-45" aria-hidden>+</span>
                 </summary>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="soporte" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-navy-900 p-8 text-white md:flex-row md:items-center">
+      <section id="soporte" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20 sm:px-6">
+        <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-[2rem] bg-navy-900 p-8 text-white sm:p-10 md:flex-row md:items-center">
           <div>
-            <h2 className="text-xl font-semibold">{t.contact.title}</h2>
-            <p className="mt-1.5 max-w-xl text-sm text-white/70">{t.contact.body}</p>
+            <h2 className="text-2xl font-semibold sm:text-3xl">{t.contact.title}</h2>
+            <p className="mt-2 max-w-xl text-sm text-white/75">{t.contact.body}</p>
           </div>
           <div className="text-sm">
-            <p className="flex items-center gap-2 font-medium"><Mail className="size-4" />{t.contact.email}</p>
-            <p className="mt-1 text-xs text-white/50">{t.contact.emailNote}</p>
+            <p className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 font-semibold text-navy-900"><Mail className="size-4" />{t.contact.email}</p>
+            <p className="mt-2 text-xs text-white/60">{t.contact.emailNote}</p>
           </div>
         </div>
       </section>

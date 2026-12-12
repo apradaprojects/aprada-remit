@@ -15,6 +15,7 @@
   --navy-900: #0b1f3a;
   --navy-800: #13294b;
   --navy-700: #1c3a66;
+  --navy-200: #c9d6ea;
   --navy-100: #e6ecf5;
   --navy-50: #f3f6fb;
 
@@ -99,6 +100,7 @@
   --color-navy-900: var(--navy-900);
   --color-navy-800: var(--navy-800);
   --color-navy-700: var(--navy-700);
+  --color-navy-200: var(--navy-200);
   --color-navy-100: var(--navy-100);
   --color-navy-50: var(--navy-50);
 
@@ -120,4 +122,72 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* =============================================================================
+   Tema "remit" · web pública, acceso y área del cliente (el Back Office no lo usa)
+   Azul intenso de marca · tinta oscura · botones en píldora · tarjetas redondeadas
+   ============================================================================= */
+.theme-remit {
+  --radius: 1rem;
+  --brand: #0b30f5;
+  --brand-hover: #0826cc;
+  --brand-deep: #0619a8;
+  --ink: #0a1230;
+
+  --navy-950: var(--ink);
+  --navy-900: var(--brand);
+  --navy-800: var(--brand-hover);
+  --navy-700: #2b4cf7;
+  --navy-200: #c9d3ff;
+  --navy-100: #e3e9ff;
+  --navy-50: #f2f5ff;
+
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --primary: var(--brand);
+  --secondary: #f1f3f9;
+  --secondary-foreground: var(--ink);
+  --accent: #eef2ff;
+  --accent-foreground: var(--brand-deep);
+  --muted: #f3f5fa;
+  --muted-foreground: #5a6378;
+  --border: #e3e7f0;
+  --input: #d3d9e8;
+  --ring: var(--brand);
+}
+
+/* Fuera de @layer para que ganen a las utilidades de radio de los componentes base. */
+.theme-remit [data-slot="button"] {
+  border-radius: 9999px;
+}
+.theme-remit [data-slot="card"] {
+  border-radius: 1.5rem;
+  border-color: #e6e9f2;
+  box-shadow: 0 1px 2px rgb(10 18 48 / 0.04), 0 8px 24px -12px rgb(10 18 48 / 0.10);
+}
+.theme-remit [data-slot="input"],
+.theme-remit [data-slot="native-select"],
+.theme-remit textarea {
+  border-radius: 0.875rem;
+}
+.theme-remit [data-slot="badge"] {
+  border-radius: 9999px;
+}
+
+/* Titular con mezcla de cursiva con serifa y palo seco */
+.font-serif-display {
+  font-family: "Instrument Serif", ui-serif, Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Franjas de degradado bajo el bloque azul */
+.remit-stripes {
+  background:
+    linear-gradient(90deg, transparent 0%, rgb(11 48 245 / 0.55) 35%, rgb(11 48 245 / 0.15) 75%, transparent 100%) 0 0 / 100% 28px no-repeat,
+    linear-gradient(90deg, rgb(11 48 245 / 0.9) 0%, rgb(11 48 245 / 0.35) 40%, transparent 70%) 0 28px / 100% 28px no-repeat,
+    linear-gradient(90deg, transparent 10%, rgb(11 48 245 / 0.25) 55%, rgb(11 48 245 / 0.6) 85%, transparent 100%) 0 56px / 100% 24px no-repeat,
+    linear-gradient(90deg, rgb(11 48 245 / 0.45) 0%, transparent 35%) 0 80px / 100% 22px no-repeat;
 }

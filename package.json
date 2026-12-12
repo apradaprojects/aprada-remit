@@ -20,6 +20,7 @@
     "backup": "bash scripts/backup.sh"
   },
   "dependencies": {
+    "@fontsource/instrument-serif": "^5.3.1",
     "@noble/hashes": "2.5.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
