@@ -2,10 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, Clock3, Info } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { ChevronDown, Clock3, Info } from "lucide-react";
+import { CurrencyFlag } from "@/components/brand/flags";
 import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/lib/i18n/es";
 
@@ -24,27 +22,37 @@ type Preview =
       limits: { min: string; max: string };
     };
 
+type Send = "EUR" | "USD";
+type Payout = "VES" | "USDT";
+
 const intl = { es: "es-ES", en: "en-US" } as const;
 
+/**
+ * Calculadora pública. Los importes salen siempre de /api/public/quote-preview (tasa comercial activa
+ * en el servidor): el cliente nunca ve la tasa de referencia ni el margen.
+ */
 export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale: "es" | "en" }) {
-  const [currency, setCurrency] = useState<"EUR" | "USD">("EUR");
-  const [payout, setPayout] = useState<"VES" | "USDT">("VES");
+  const [mode, setMode] = useState<"send" | "convert">("send");
+  const [currency, setCurrency] = useState<Send>("EUR");
+  const [payout, setPayout] = useState<Payout>("VES");
   const [amount, setAmount] = useState("100");
   const [preview, setPreview] = useState<Preview | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
 
   const fmt = useMemo(
-    () => (value: string, cur: string) =>
+    () => (value: string | number, cur: string) =>
       cur === "USDT"
         ? `${new Intl.NumberFormat(intl[locale], { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value))} USDT`
         : new Intl.NumberFormat(intl[locale], {
-        style: "currency",
-        currency: cur,
-        currencyDisplay: cur === "VES" ? "code" : "symbol",
-        minimumFractionDigits: 2,
-      }).format(Number(value)),
+            style: "currency",
+            currency: cur,
+            currencyDisplay: cur === "VES" ? "code" : "symbol",
+            minimumFractionDigits: 2,
+          }).format(Number(value)),
     [locale],
   );
+  const fmtRate = (rate: string) => new Intl.NumberFormat(intl[locale], { maximumFractionDigits: 4 }).format(Number(rate));
 
   const normalized = amount.replace(",", ".");
   const valid = /^\d{1,7}(\.\d{1,2})?$/.test(normalized) && Number(normalized) > 0;
@@ -73,79 +81,91 @@ export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale:
   }, [currency, payout, normalized, valid]);
 
   const ok = preview && preview.available && !("outOfRange" in preview && preview.outOfRange) ? preview : null;
+  // Pestaña Convertir: importe íntegro a la tasa comercial, sin comisión (orientativo).
+  const converted = ok && valid ? Math.round(Number(normalized) * Number(ok.rate) * 100) / 100 : null;
+  const received = mode === "send" ? (ok ? fmt(ok.receiveAmount, payout) : "—") : converted !== null ? fmt(converted, payout) : "—";
 
   return (
-    <Card className="w-full gap-0 overflow-hidden py-0 shadow-lg shadow-navy-900/5">
-      <CardHeader className="border-b bg-navy-50/50 py-4">
-        <CardTitle className="text-base">{t.title}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4 py-5">
-        <div className="rounded-lg border p-3 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/15">
+    <div className="mx-auto w-full max-w-[31rem]">
+      <div role="tablist" aria-label={t.title} className="mx-auto mb-3 grid grid-cols-2 rounded-full bg-black/25 p-1.5 ring-1 ring-white/15 backdrop-blur sm:w-[115%] sm:-translate-x-[6.5%]">
+        {(
+          [
+            ["send", t.tabSend],
+            ["convert", t.tabConvert],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={mode === key}
+            onClick={() => setMode(key)}
+            className={cn(
+              "h-11 rounded-full text-base font-semibold transition-colors",
+              mode === key ? "bg-black text-white shadow-lg" : "text-white/90 hover:text-white",
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="rounded-[1.75rem] bg-[#e8ebf6]/95 p-3.5 shadow-2xl shadow-navy-950/20 ring-1 ring-white/60 backdrop-blur sm:p-4">
+        <h2 className="px-1 pb-2.5 text-sm font-semibold text-navy-950">{t.title}</h2>
+
+        <div className="flex h-12 items-center gap-2.5 rounded-2xl bg-white px-4 text-sm">
+          <CurrencyFlag code="VES" className="size-5" />
+          <span className="text-muted-foreground">{t.sendingTo}</span>
+          <span className="font-semibold text-navy-950">{t.country}</span>
+        </div>
+
+        <div className="mt-3 rounded-2xl bg-white px-4 pt-3 pb-5 focus-within:ring-2 focus-within:ring-navy-900/70">
           <label htmlFor="send-amount" className="text-xs text-muted-foreground">{t.youSend}</label>
           <div className="mt-1 flex items-center gap-3">
+            <CurrencySelect
+              label={t.sendCurrency}
+              value={currency}
+              options={["EUR", "USD"]}
+              onChange={(v) => setCurrency(v as Send)}
+            />
             <input
               id="send-amount"
               inputMode="decimal"
               autoComplete="off"
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ""))}
-              className="tabular w-full min-w-0 bg-transparent text-3xl font-semibold tracking-tight outline-none"
+              className="tabular w-full min-w-0 bg-transparent text-right text-3xl font-bold tracking-tight text-navy-950 outline-none sm:text-[2rem]"
               aria-invalid={!valid}
             />
-            <div role="radiogroup" aria-label="Moneda" className="flex shrink-0 rounded-md bg-muted p-0.5">
-              {(["EUR", "USD"] as const).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  role="radio"
-                  aria-checked={currency === c}
-                  onClick={() => setCurrency(c)}
-                  className={cn(
-                    "rounded px-3 py-1.5 text-sm font-medium transition-colors",
-                    currency === c ? "bg-white text-navy-900 shadow-xs" : "text-muted-foreground",
-                  )}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 
-        <div className="flex justify-center">
-          <span className="flex size-8 items-center justify-center rounded-full border bg-white text-muted-foreground">
-            <ArrowDown className="size-4" />
+        <div className="relative z-10 -my-3 flex justify-center px-2">
+          <span className="tabular inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#eef3cc] px-3.5 py-1.5 text-xs font-medium text-[#2d3410] shadow-sm ring-1 ring-black/5">
+            <span className="truncate">
+              {t.ratePill}: {ok ? `1 ${currency} = ${fmtRate(ok.rate)} ${payout}` : "—"}
+            </span>
+            <span title={t.conditions} className="shrink-0"><Info className="size-3.5 opacity-70" aria-hidden /></span>
           </span>
         </div>
 
-        <div className="rounded-lg bg-navy-900 p-3 text-white">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-white/60">{t.theyReceive}</p>
-            <div role="radiogroup" aria-label={locale === "es" ? "Moneda de cobro" : "Payout currency"} className="flex shrink-0 rounded-md bg-white/10 p-0.5">
-              {(["VES", "USDT"] as const).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  role="radio"
-                  aria-checked={payout === c}
-                  onClick={() => setPayout(c)}
-                  className={cn(
-                    "rounded px-2.5 py-1 text-xs font-medium transition-colors",
-                    payout === c ? "bg-white text-navy-900" : "text-white/70",
-                  )}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
+        <div className={cn("rounded-2xl bg-white px-4 pt-5 pb-3", mode === "convert" && "ring-1 ring-navy-900/10")}>
+          <p className="text-xs text-muted-foreground">{mode === "send" ? t.theyReceive : t.convertResult}</p>
+          <div className="mt-1 flex items-center gap-3">
+            <CurrencySelect
+              label={t.payoutCurrency}
+              value={payout}
+              options={["VES", "USDT"]}
+              onChange={(v) => setPayout(v as Payout)}
+            />
+            <p className="tabular w-full min-w-0 truncate text-right text-3xl font-bold tracking-tight text-navy-950 sm:text-[2rem]" aria-live="polite">
+              {received}
+            </p>
           </div>
-          <p className="tabular mt-1 text-3xl font-semibold tracking-tight" aria-live="polite">
-            {ok ? fmt(ok.receiveAmount, payout) : "—"}
-          </p>
         </div>
 
         {preview && !preview.available && (
-          <div className="flex gap-2 rounded-md bg-warning-soft p-3 text-sm text-warning">
+          <div className="mt-3 flex gap-2 rounded-2xl bg-warning-soft p-3 text-sm text-warning">
             <Info className="mt-0.5 size-4 shrink-0" />
             <div>
               <p className="font-medium">{t.unavailable}</p>
@@ -154,38 +174,97 @@ export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale:
           </div>
         )}
         {preview && preview.available && "outOfRange" in preview && preview.outOfRange && (
-          <p className="rounded-md bg-destructive-soft p-3 text-sm text-destructive">
+          <p className="mt-3 rounded-2xl bg-destructive-soft p-3 text-sm text-destructive">
             {t.outOfRange.replace("{min}", fmt(preview.limits.min, currency)).replace("{max}", fmt(preview.limits.max, currency))}
           </p>
         )}
 
-        <dl className="space-y-2 text-sm">
-          <Row label={t.fee} value={ok ? fmt(ok.feeAmount, currency) : "—"} />
-          <Row label={t.amountConverted} value={ok ? fmt(ok.netAmount, currency) : "—"} />
-          <Row
-            label={t.rate}
-            value={ok ? `1 ${currency} = ${new Intl.NumberFormat(intl[locale], { maximumFractionDigits: 4 }).format(Number(ok.rate))} ${payout}` : "—"}
-          />
-          <Separator />
-          <div className="flex items-center justify-between text-muted-foreground">
-            <dt className="flex items-center gap-1.5"><Clock3 className="size-3.5" />{t.validity}</dt>
-            <dd>{t.validityValue}</dd>
-          </div>
-        </dl>
-        <p className="text-xs leading-relaxed text-muted-foreground">{loading ? t.loading : t.conditions}</p>
-        <Button asChild size="lg" className="w-full" aria-disabled={!ok}>
-          <Link href="/registro">{t.cta}</Link>
-        </Button>
-      </CardContent>
-    </Card>
+        {mode === "send" ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setShowDetails((v) => !v)}
+              aria-expanded={showDetails}
+              className="mt-3 flex w-full items-center justify-between px-1 py-2 text-sm"
+            >
+              <span className="font-semibold text-navy-950">{t.total}</span>
+              <span className="tabular flex items-center gap-1.5 font-semibold text-navy-950">
+                {ok ? fmt(ok.sendAmount, currency) : "—"}
+                <ChevronDown className={cn("size-4 transition-transform", showDetails && "rotate-180")} aria-label={t.details} />
+              </span>
+            </button>
+            {showDetails && (
+              <dl className="mb-1 space-y-2 rounded-2xl bg-white/70 px-4 py-3 text-sm">
+                <Row label={t.fee} value={ok ? fmt(ok.feeAmount, currency) : "—"} />
+                <Row label={t.amountConverted} value={ok ? fmt(ok.netAmount, currency) : "—"} />
+                <Row label={t.rate} value={ok ? `1 ${currency} = ${fmtRate(ok.rate)} ${payout}` : "—"} />
+                <div className="flex items-center justify-between text-muted-foreground">
+                  <dt className="flex items-center gap-1.5"><Clock3 className="size-3.5" />{t.validity}</dt>
+                  <dd className="text-right">{t.validityValue}</dd>
+                </div>
+              </dl>
+            )}
+            <Link
+              href="/registro"
+              aria-disabled={!ok}
+              className="mt-2 flex h-14 w-full items-center justify-center rounded-full bg-navy-900 text-base font-semibold text-white transition-colors hover:bg-navy-800"
+            >
+              {t.start}
+            </Link>
+          </>
+        ) : (
+          <>
+            <p className="mt-3 px-1 text-xs leading-relaxed text-muted-foreground">{t.convertNote}</p>
+            <button
+              type="button"
+              onClick={() => setMode("send")}
+              className="mt-3 flex h-14 w-full items-center justify-center rounded-full bg-navy-900 text-base font-semibold text-white transition-colors hover:bg-navy-800"
+            >
+              {t.convertCta}
+            </button>
+          </>
+        )}
+        <p className="mt-3 px-1 text-[11px] leading-relaxed text-muted-foreground">{loading ? t.loading : t.conditions}</p>
+      </div>
+    </div>
+  );
+}
+
+function CurrencySelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: readonly ("EUR" | "USD" | "VES" | "USDT")[];
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div className="relative flex shrink-0 items-center gap-2 rounded-full py-1 pr-1 hover:bg-muted">
+      <CurrencyFlag code={value as "EUR"} />
+      <span className="text-base font-semibold text-navy-950">{value}</span>
+      <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="absolute inset-0 cursor-pointer appearance-none opacity-0"
+      >
+        {options.map((o) => (
+          <option key={o} value={o}>{o}</option>
+        ))}
+      </select>
+    </div>
   );
 }
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex items-center justify-between gap-3">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="tabular font-medium">{value}</dd>
+      <dd className="tabular text-right font-medium">{value}</dd>
     </div>
   );
 }

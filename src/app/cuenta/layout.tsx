@@ -34,30 +34,30 @@ export default async function AccountLayout({ children }: { children: React.Reac
   ];
 
   return (
-    <div className="flex flex-1 flex-col bg-navy-50/40">
-      <header className="border-b bg-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" aria-label="APRADA REMIT"><Logo /></Link>
+    <div className="theme-remit flex flex-1 flex-col bg-[#f6f7fb]">
+      <header className="bg-navy-900 text-white">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6">
+          <Link href="/" aria-label="APRADA REMIT"><Logo inverted /></Link>
           <div className="flex items-center gap-2">
-            <LocaleSwitcher locale={locale} />
+            <LocaleSwitcher locale={locale} tone="dark" />
             <form action="/auth/logout" method="post">
-              <Button variant="ghost" size="sm" type="submit"><LogOut />{t.nav.logout}</Button>
+              <Button variant="ghost" size="sm" type="submit" className="text-white hover:bg-white/10 hover:text-white"><LogOut />{t.nav.logout}</Button>
             </form>
           </div>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 sm:px-6" aria-label={t.account.title}>
+        <nav className="mx-auto flex max-w-6xl gap-1.5 overflow-x-auto px-4 pb-4 sm:px-6" aria-label={t.account.title}>
           {items.map(({ href, label, icon: Icon, exact }) => (
             <NavLink
               key={href}
               href={href}
               exact={exact}
-              className="flex shrink-0 items-center gap-2 border-b-2 border-transparent px-3 py-3 text-sm text-muted-foreground hover:text-foreground"
-              activeClassName="border-navy-900 text-navy-950 font-medium"
+              className="flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              activeClassName="bg-white text-navy-900 hover:bg-white hover:text-navy-900 shadow-sm"
             >
               <Icon className="size-4" />
               {label}
               {href === "/cuenta/notificaciones" && (unread ?? 0) > 0 && (
-                <span className="rounded-full bg-navy-900 px-1.5 text-[11px] font-semibold text-white tabular" data-testid="unread-count">
+                <span className="rounded-full bg-black px-1.5 text-[11px] font-semibold text-white tabular" data-testid="unread-count">
                   {unread}
                 </span>
               )}
@@ -65,7 +65,8 @@ export default async function AccountLayout({ children }: { children: React.Reac
           ))}
         </nav>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
+      <div aria-hidden className="remit-stripes h-6 opacity-40" />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-2 pb-10 sm:px-6">{children}</main>
     </div>
   );
 }

@@ -118,7 +118,7 @@ export function SendForm({
         <input type="hidden" name="idempotencyKey" value={key} />
       </div>
 
-      <div className="rounded-xl border bg-navy-950 p-5 text-white">
+      <div className="rounded-3xl bg-navy-900 p-6 text-white shadow-lg shadow-navy-900/20">
         <p className="text-xs tracking-wide text-navy-200 uppercase">Vista previa</p>
         {!shown && <p className="mt-3 text-sm text-navy-200">Introduce un importe.</p>}
         {shown && !shown.available && <p className="mt-3 text-sm text-navy-200">Ahora mismo no hay una tasa activa para {currency} → {payout}. Inténtalo más tarde.</p>}
@@ -132,11 +132,11 @@ export function SendForm({
             <div className="flex justify-between"><dt className="text-navy-200">Tasa</dt><dd className="tabular">1 {currency} = {formatRate(shown.rate)} {payout}</dd></div>
             <div className="mt-3 border-t border-white/15 pt-3">
               <dt className="text-navy-200">{payout === "USDT" ? "Recibe en su wallet" : "Recibe en Venezuela"}</dt>
-              <dd className="text-2xl font-semibold tabular">{formatMoney(shown.receiveAmount, payout)}</dd>
+              <dd className="text-3xl font-bold tracking-tight tabular">{formatMoney(shown.receiveAmount, payout)}</dd>
             </div>
           </dl>
         )}
-        <Button type="submit" variant="secondary" className="mt-5 w-full" disabled={!ready || pending || !key}>
+        <Button type="submit" variant="secondary" className="mt-5 h-12 w-full bg-white font-semibold text-navy-900 hover:bg-white/90" disabled={!ready || pending || !key}>
           {pending ? <Loader2 className="animate-spin" /> : <Calculator />}
           Obtener cotización garantizada
         </Button>
