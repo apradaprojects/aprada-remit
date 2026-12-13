@@ -55,7 +55,9 @@ insert into public.admin_permissions (code, module, description) values
   ('audit.read',                'audit',         'Ver el registro de auditoría'),
   ('staff.read',                'staff',         'Ver el personal y sus roles'),
   ('staff.manage',              'staff',         'Asignar y revocar roles'),
-  ('settings.manage',           'settings',      'Modificar ajustes de la plataforma')
+  ('settings.manage',           'settings',      'Modificar ajustes de la plataforma'),
+  ('radar.read',                'radar',         'Ver Radar P2P'),
+  ('radar.manage',              'radar',         'Configurar Radar P2P, actualizar mercados y gestionar alertas')
 on conflict (code) do nothing;
 
 -- Matriz rol → permisos
@@ -69,12 +71,12 @@ join public.admin_permissions p on (
         'dashboard.read', 'orders.read', 'orders.manage', 'orders.approve_payout', 'clients.read',
         'kyc.review', 'beneficiaries.read', 'beneficiaries.manage', 'fx.read', 'rates.read',
         'treasury.read', 'incidents.read', 'incidents.manage', 'publications.read', 'reports.read',
-        'risk.read', 'risk.manage'))
+        'risk.read', 'risk.manage', 'radar.read'))
   or (r.code = 'finance_admin' and p.code in (
         'dashboard.read', 'orders.read', 'clients.read', 'fx.read', 'fx.manage', 'rates.read',
         'rates.manage', 'rates.activate', 'treasury.read', 'treasury.manage', 'ledger.read',
         'ledger.adjust', 'reports.read', 'reports.manage', 'publications.read',
-        'publications.manage', 'publications.approve', 'incidents.read', 'risk.read'))
+        'publications.manage', 'publications.approve', 'incidents.read', 'risk.read', 'radar.read', 'radar.manage'))
 )
 on conflict do nothing;
 

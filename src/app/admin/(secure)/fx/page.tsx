@@ -35,7 +35,8 @@ export default async function FxControlPage() {
         <AlertDescription>
           Hoy: BCE (EUR/USD) y Yadio (CAD). BCV, Binance, OKX, BingX y MEXC no ofrecen API pública documentada; Bybit y Bitget exigen
           una clave de anunciante; DolarParalelo no tiene API. Esas fuentes se cargan a mano
-          con autor y hora. Si una fuente falla, nunca se usa el valor de otra. Datos CAD:{" "}
+          con autor y hora. Si una fuente falla, nunca se usa el valor de otra. Los anuncios de Binance P2P se consultan aparte, en{" "}
+          <Link href="/admin/radar" className="underline">Radar P2P</Link>. Datos CAD:{" "}
           <a href="https://yadio.io" target="_blank" rel="noreferrer" className="underline">yadio.io</a>.
         </AlertDescription>
       </Alert>

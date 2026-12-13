@@ -3,13 +3,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createSystemClient } from "@/lib/supabase/admin";
 import { serverEnv } from "@/lib/server-env";
 import { runDueFxSources } from "@/modules/fx/runner";
+import { runRadar } from "@/modules/radar/runner";
 import { runScheduledReport } from "@/modules/reports/pipeline";
 
 /**
  * Tareas periódicas del sistema (cada minuto): activar tasas programadas por un
  * administrador cuya hora ha llegado caducar cotizaciones vencidas y
  * marcar como vencidas las órdenes cuyo plazo de pago ha terminado, caducar publicaciones,
- * consultar las fuentes FX automáticas verificadas y generar el informe diario (08:00 Madrid).
+ * consultar las fuentes FX automáticas verificadas, actualizar Radar P2P y generar el informe diario (08:00 Madrid).
  * Protegido con CRON_SECRET (cabecera Authorization: Bearer …).
  */
 function authorized(request: NextRequest): boolean {
@@ -36,6 +37,7 @@ export async function GET(request: NextRequest) {
   if (failed) return NextResponse.json({ ok: false, error: failed.message }, { status: 500 });
   // Tareas con red: un fallo se registra en su tabla y no bloquea el resto
   const fx = await runDueFxSources(db).catch((e: Error) => [{ code: "*", ok: false, error: e.message }]);
+  const radar = await runRadar(db).catch((e: Error) => [{ market: "*", ok: false, error: e.message }]);
   const report = await runScheduledReport(db).catch((e: Error) => ({ error: e.message }));
   return NextResponse.json({
     ok: true,
@@ -44,6 +46,7 @@ export async function GET(request: NextRequest) {
     expiredOrders: orders.data,
     expiredPublications: pubs.data,
     fx,
+    radar,
     report,
     at: new Date().toISOString(),
   });

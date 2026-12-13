@@ -1,0 +1,110 @@
+{
+ "code": "000000",
+ "message": null,
+ "data": {
+  "items": [
+   {
+    "adNo": "1",
+    "price": 1088.1,
+    "fiat": "VES",
+    "fiatSymbol": "Bs",
+    "asset": "USDT",
+    "minTransAmount": 1378.54,
+    "maxTransAmount": 33498.75,
+    "tradableAmount": 20976.3,
+    "tradeMethods": [
+     "Provincial",
+     "BBVABank"
+    ],
+    "advertiser": {
+     "nickName": "anunciante-a",
+     "userType": "merchant",
+     "monthOrderCount": 4973,
+     "monthFinishRate": 1.0,
+     "positiveRate": 0.9995
+    }
+   },
+   {
+    "adNo": "2",
+    "price": 1088.1,
+    "fiat": "VES",
+    "fiatSymbol": "Bs",
+    "asset": "USDT",
+    "minTransAmount": 459.51,
+    "maxTransAmount": 1378.54,
+    "tradableAmount": 4471.67,
+    "tradeMethods": [
+     "Provincial"
+    ],
+    "advertiser": {
+     "nickName": "anunciante-b",
+     "userType": "user",
+     "monthOrderCount": 11,
+     "monthFinishRate": 1.0,
+     "positiveRate": 0.9938
+    }
+   },
+   {
+    "adNo": "3",
+    "price": 1088.0,
+    "fiat": "VES",
+    "fiatSymbol": "Bs",
+    "asset": "USDT",
+    "minTransAmount": 2757.35,
+    "maxTransAmount": 33501.83,
+    "tradableAmount": 31300,
+    "tradeMethods": [
+     "BancoDelTesoro"
+    ],
+    "advertiser": {
+     "nickName": "anunciante-c",
+     "userType": "merchant",
+     "monthOrderCount": 4448,
+     "monthFinishRate": 1.0,
+     "positiveRate": 0.9992
+    }
+   },
+   {
+    "adNo": "4",
+    "price": 1088.0,
+    "fiat": "VES",
+    "fiatSymbol": "Bs",
+    "asset": "USDT",
+    "minTransAmount": 919.11,
+    "maxTransAmount": 33501.83,
+    "tradableAmount": 53638.45,
+    "tradeMethods": [
+     "BancoDelTesoro"
+    ],
+    "advertiser": {
+     "nickName": "anunciante-d",
+     "userType": "merchant",
+     "monthOrderCount": 3239,
+     "monthFinishRate": 0.991,
+     "positiveRate": 0.9967
+    }
+   },
+   {
+    "adNo": "5",
+    "price": 1088.0,
+    "fiat": "VES",
+    "fiatSymbol": "Bs",
+    "asset": "USDT",
+    "minTransAmount": 275.73,
+    "maxTransAmount": 3676.47,
+    "tradableAmount": 3189.97,
+    "tradeMethods": [
+     "BNCBancoNacional"
+    ],
+    "advertiser": {
+     "nickName": "anunciante-e",
+     "userType": "user",
+     "monthOrderCount": 404,
+     "monthFinishRate": 0.958,
+     "positiveRate": 0.8681
+    }
+   }
+  ]
+ },
+ "success": true
+}

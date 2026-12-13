@@ -35,6 +35,8 @@ export const PERMISSIONS = [
   "staff.read",
   "staff.manage",
   "settings.manage",
+  "radar.read",
+  "radar.manage",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

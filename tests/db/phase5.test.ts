@@ -108,7 +108,7 @@ describe("Consultas automáticas (servidor)", () => {
     inRollback(pool, async (db) => {
       await isolate(db);
       const due = await asService(db, async () => (await db.query("select code from public.system_fx_due_sources()")).rows.map((r) => r.code));
-      expect(due).toEqual(["ecb_eur_usd"]); // las demás son manuales
+      expect(due).toEqual(["ecb_eur_usd", "yadio_cad"]); // las demás son manuales
 
       await asService(db, () => db.query(
         "select public.system_record_fx_fetch('ecb_eur_usd', true, 1.0850, now() - interval '3 hours', null, '{\"series\":\"EXR.D.USD.EUR.SP00.A\"}', null)"));
