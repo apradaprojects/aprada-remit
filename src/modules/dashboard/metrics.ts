@@ -24,14 +24,14 @@ export interface DashboardMetrics {
   pendingCount: number;
   completedCount: number;
   toPayCount: number;
-  volume: { EUR: string; USD: string; VES: string; USDT: string };
-  pendingToConfirm: { EUR: string; USD: string };
+  volume: { EUR: string; USD: string; CAD: string; VES: string; USDT: string };
+  pendingToConfirm: { EUR: string; USD: string; CAD: string };
   vesAvailable: string;
   vesReserved: string;
   usdtAvailable: string;
   usdtReserved: string;
-  feeIncome: { EUR: string; USD: string };
-  fxMargin: { EUR: string; USD: string };
+  feeIncome: { EUR: string; USD: string; CAD: string };
+  fxMargin: { EUR: string; USD: string; CAD: string };
   openIncidents: number;
   activeRates: Array<{ currency: string; payout: string; rate: string; activatedAt: string }>;
   series: SeriesPoint[];
@@ -104,19 +104,21 @@ export async function getDashboardMetrics(bucket: Bucket = "day"): Promise<Dashb
     volume: {
       EUR: sum((r) => isToday(r) && notCancelled(r) && r.source_currency === "EUR", "send_amount"),
       USD: sum((r) => isToday(r) && notCancelled(r) && r.source_currency === "USD", "send_amount"),
+      CAD: sum((r) => isToday(r) && notCancelled(r) && r.source_currency === "CAD", "send_amount"),
       VES: sum((r) => isToday(r) && notCancelled(r) && r.payout_currency === "VES", "receive_amount"),
       USDT: sum((r) => isToday(r) && notCancelled(r) && r.payout_currency === "USDT", "receive_amount"),
     },
     pendingToConfirm: {
       EUR: sum((r) => PENDING.includes(r.status) && r.source_currency === "EUR", "send_amount"),
       USD: sum((r) => PENDING.includes(r.status) && r.source_currency === "USD", "send_amount"),
+      CAD: sum((r) => PENDING.includes(r.status) && r.source_currency === "CAD", "send_amount"),
     },
     vesAvailable: ves.reduce((a, b) => a.plus(b.available ?? 0), new Decimal(0)).toFixed(2),
     vesReserved: ves.reduce((a, b) => a.plus(b.reserved ?? 0), new Decimal(0)).toFixed(2),
     usdtAvailable: usdt.reduce((a, b) => a.plus(b.available ?? 0), new Decimal(0)).toFixed(2),
     usdtReserved: usdt.reduce((a, b) => a.plus(b.reserved ?? 0), new Decimal(0)).toFixed(2),
-    feeIncome: { EUR: fee("EUR"), USD: fee("USD") },
-    fxMargin: { EUR: fee("EUR", "fx_margin_amount"), USD: fee("USD", "fx_margin_amount") },
+    feeIncome: { EUR: fee("EUR"), USD: fee("USD"), CAD: fee("CAD") },
+    fxMargin: { EUR: fee("EUR", "fx_margin_amount"), USD: fee("USD", "fx_margin_amount"), CAD: fee("CAD", "fx_margin_amount") },
     openIncidents: incidents.count ?? 0,
     activeRates: (rates.data ?? []).map((r) => ({ currency: r.source_currency, payout: r.payout_currency, rate: String(r.rate), activatedAt: r.activated_at })),
     series: points,

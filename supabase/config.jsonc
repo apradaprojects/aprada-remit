@@ -286,11 +286,11 @@
       // En el proyecto online hay que copiarlas en Authentication → Email Templates (docs/16-ENVIO-EXPRES.md).
       "template": {
         "magic_link": {
-          "subject": "Tu código de acceso a APRADA REMIT",
+          "subject": "Tu código de acceso a YUYO",
           "content_path": "./supabase/templates/magic_link.html"
         },
         "confirmation": {
-          "subject": "Confirma tu email en APRADA REMIT",
+          "subject": "Confirma tu email en YUYO",
           "content_path": "./supabase/templates/confirmation.html"
         }
       },

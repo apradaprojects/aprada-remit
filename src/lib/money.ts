@@ -6,7 +6,8 @@ import Decimal from "decimal.js";
  */
 Decimal.set({ precision: 40, rounding: Decimal.ROUND_HALF_UP });
 
-export type SourceCurrency = "EUR" | "USD";
+export const SOURCE_CURRENCIES = ["EUR", "USD", "CAD"] as const;
+export type SourceCurrency = (typeof SOURCE_CURRENCIES)[number];
 export type CurrencyCode = SourceCurrency | "VES" | "USDT";
 
 export function toDecimal(value: Decimal.Value): Decimal {

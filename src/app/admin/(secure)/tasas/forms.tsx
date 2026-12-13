@@ -48,14 +48,14 @@ export function FeeForm() {
   );
 }
 
-export type FeeOption = FeeSchedule & { id: string; name: string; currency: "EUR" | "USD"; payout: "VES" | "USDT" };
+export type FeeOption = FeeSchedule & { id: string; name: string; currency: "EUR" | "USD" | "CAD"; payout: "VES" | "USDT" };
 export type SourceOption = { code: string; name: string; base: string };
 
 export function RateForm({ fees, sources, canCreate }: { fees: FeeOption[]; sources: SourceOption[]; canCreate: boolean }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(createRateAction, {});
   const v = state.values ?? {};
   const e = state.fieldErrors ?? {};
-  const [currency, setCurrency] = useState<"EUR" | "USD">((v.currency as "EUR" | "USD") ?? "EUR");
+  const [currency, setCurrency] = useState<"EUR" | "USD" | "CAD">((v.currency as "EUR" | "USD" | "CAD") ?? "EUR");
   const [mode, setMode] = useState(v.mode ?? "margin");
   const [rate, setRate] = useState(v.rate ?? "");
   const [ref, setRef] = useState(v.referenceRate ?? "");
@@ -90,7 +90,7 @@ export function RateForm({ fees, sources, canCreate }: { fees: FeeOption[]; sour
       <div className="sm:col-span-2"><Feedback state={state} /></div>
       <div className="space-y-2">
         <Label htmlFor="rate-currency">Moneda</Label>
-        <NativeSelect id="rate-currency" name="currency" value={currency} onChange={(ev) => { setCurrency(ev.target.value as "EUR" | "USD"); setFeeId(""); }}>
+        <NativeSelect id="rate-currency" name="currency" value={currency} onChange={(ev) => { setCurrency(ev.target.value as "EUR" | "USD" | "CAD"); setFeeId(""); }}>
           <option>EUR</option><option>USD</option>
         </NativeSelect>
       </div>

@@ -21,7 +21,7 @@ export type PaymentInstructions = {
   bank: string;
   holder: string;
   amount: number | string;
-  currency: "EUR" | "USD";
+  currency: "EUR" | "USD" | "CAD";
   concept: string;
   details: Record<string, string> | null;
 };
@@ -47,6 +47,8 @@ export const PAYMENT_DETAIL_LABELS: Record<string, string> = {
   bic: "BIC / SWIFT",
   account_number: "Número de cuenta",
   routing_number: "Routing number",
+  institution_number: "Número de institución",
+  transit_number: "Número de tránsito (sucursal)",
   holder: "Titular",
   bank: "Banco",
   address: "Dirección del banco",

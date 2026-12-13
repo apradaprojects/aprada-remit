@@ -56,11 +56,11 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <KpiCard label="Volumen EUR hoy" value={formatMoney(m.volume.EUR, "EUR")} icon={Coins} />
-            <KpiCard label="Volumen USD hoy" value={formatMoney(m.volume.USD, "USD")} icon={Coins} />
+            <KpiCard label="Volumen USD · CAD hoy" value={`${formatMoney(m.volume.USD, "USD")} · ${formatMoney(m.volume.CAD, "CAD")}`} icon={Coins} />
             <KpiCard label="A pagar hoy (VES · USDT)" value={`${formatMoney(m.volume.VES, "VES")} · ${formatMoney(m.volume.USDT, "USDT")}`} icon={Coins} />
             <KpiCard
               label="Pendiente de confirmar"
-              value={`${formatMoney(m.pendingToConfirm.EUR, "EUR")} · ${formatMoney(m.pendingToConfirm.USD, "USD")}`}
+              value={`${formatMoney(m.pendingToConfirm.EUR, "EUR")} · ${formatMoney(m.pendingToConfirm.USD, "USD")} · ${formatMoney(m.pendingToConfirm.CAD, "CAD")}`}
               icon={Wallet}
             />
           </div>
@@ -69,7 +69,7 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
             <KpiCard label="Comprometido en reservas" value={`${formatMoney(m.vesReserved, "VES")} · ${formatMoney(m.usdtReserved, "USDT")}`} icon={Lock} />
             <KpiCard
               label="Comisión + margen (acumulado)"
-              value={`${formatMoney(Number(m.feeIncome.EUR) + Number(m.fxMargin.EUR), "EUR")} · ${formatMoney(Number(m.feeIncome.USD) + Number(m.fxMargin.USD), "USD")}`}
+              value={`${formatMoney(Number(m.feeIncome.EUR) + Number(m.fxMargin.EUR), "EUR")} · ${formatMoney(Number(m.feeIncome.USD) + Number(m.fxMargin.USD), "USD")} · ${formatMoney(Number(m.feeIncome.CAD) + Number(m.fxMargin.CAD), "CAD")}`}
               icon={Percent}
               hint="Detalle por operación en Contabilidad."
             />
@@ -117,7 +117,7 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
                 <CardDescription>Solo un administrador financiero puede activarla.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                {([["EUR", "VES"], ["USD", "VES"], ["EUR", "USDT"], ["USD", "USDT"]] as const).map(([c, pay]) => {
+                {([["EUR", "VES"], ["USD", "VES"], ["CAD", "VES"], ["EUR", "USDT"], ["USD", "USDT"], ["CAD", "USDT"]] as const).map(([c, pay]) => {
                   const r = m.activeRates.find((x) => x.currency === c && x.payout === pay);
                   return (
                     <div key={`${c}-${pay}`} className="flex items-center justify-between rounded-lg border px-3 py-2.5">

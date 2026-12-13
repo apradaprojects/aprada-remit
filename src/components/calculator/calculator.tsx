@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronDown, Clock3, Info } from "lucide-react";
 import { CurrencyFlag } from "@/components/brand/flags";
 import { cn } from "@/lib/utils";
+import { CURRENCY_COOKIE, currencyFromLocales } from "@/lib/region";
 import type { Dictionary } from "@/lib/i18n/es";
 
 type Preview =
@@ -22,7 +23,7 @@ type Preview =
       limits: { min: string; max: string };
     };
 
-type Send = "EUR" | "USD";
+type Send = "EUR" | "USD" | "CAD";
 type Payout = "VES" | "USDT";
 
 const intl = { es: "es-ES", en: "en-US" } as const;
@@ -31,9 +32,36 @@ const intl = { es: "es-ES", en: "en-US" } as const;
  * Calculadora pública. Los importes salen siempre de /api/public/quote-preview (tasa comercial activa
  * en el servidor): el cliente nunca ve la tasa de referencia ni el margen.
  */
-export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale: "es" | "en" }) {
+export function Calculator({
+  t,
+  locale,
+  initialCurrency = "EUR",
+  detected = false,
+}: {
+  t: Dictionary["calculator"];
+  locale: "es" | "en";
+  /** Moneda del país desde el que se envía (cookie o país de la conexión). */
+  initialCurrency?: Send;
+  /** false: el servidor no pudo saberlo; se intenta con la región del idioma del navegador. */
+  detected?: boolean;
+}) {
   const [mode, setMode] = useState<"send" | "convert">("send");
-  const [currency, setCurrency] = useState<Send>("EUR");
+  const [currency, setCurrencyState] = useState<Send>(initialCurrency);
+
+  // Respaldo sin país conocido: región del idioma del navegador (en-CA → CAD, en-US → USD, es-ES → EUR).
+  useEffect(() => {
+    if (detected) return;
+    const guess = currencyFromLocales(navigator.languages?.length ? navigator.languages : [navigator.language]);
+    if (!guess) return;
+    const id = requestAnimationFrame(() => setCurrencyState(guess));
+    return () => cancelAnimationFrame(id);
+  }, [detected]);
+
+  // La elección del usuario se recuerda (1 año) y también se usa al crear el envío.
+  const setCurrency = (c: Send) => {
+    setCurrencyState(c);
+    document.cookie = `${CURRENCY_COOKIE}=${c}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
+  };
   const [payout, setPayout] = useState<Payout>("VES");
   const [amount, setAmount] = useState("100");
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -125,7 +153,7 @@ export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale:
             <CurrencySelect
               label={t.sendCurrency}
               value={currency}
-              options={["EUR", "USD"]}
+              options={["EUR", "USD", "CAD"]}
               onChange={(v) => setCurrency(v as Send)}
             />
             <input
@@ -238,7 +266,7 @@ function CurrencySelect({
 }: {
   label: string;
   value: string;
-  options: readonly ("EUR" | "USD" | "VES" | "USDT")[];
+  options: readonly ("EUR" | "USD" | "CAD" | "VES" | "USDT")[];
   onChange: (v: string) => void;
 }) {
   return (

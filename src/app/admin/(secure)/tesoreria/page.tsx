@@ -43,7 +43,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
   const manage = can(access, "treasury.manage");
   const adjust = can(access, "ledger.adjust");
   const options: AccountOption[] = (accounts ?? []).map((a) => ({ id: a.id, name: a.name, currency: a.currency, purpose: a.purpose, isActive: a.is_active, network: a.crypto_network }));
-  const totals = (["EUR", "USD", "VES", "USDT"] as const).map((c) => {
+  const totals = (["EUR", "USD", "CAD", "VES", "USDT"] as const).map((c) => {
     const rows = (balances ?? []).filter((b) => b.currency === c && b.is_active);
     const sum = (k: "current_balance" | "reserved" | "available") => rows.reduce((a, r) => a + Number(r[k]), 0);
     return { c, current: sum("current_balance"), reserved: sum("reserved"), available: sum("available") };

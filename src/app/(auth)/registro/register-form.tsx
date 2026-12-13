@@ -13,10 +13,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { registerAction, type FormState } from "../actions";
 import type { Dictionary } from "@/lib/i18n/es";
 
-// Países de residencia iniciales (corredores Europa/EE. UU.). Ampliable.
+// Países de residencia iniciales (corredores Europa / EE. UU. / Canadá). Ampliable.
 const COUNTRIES: Array<[string, string, string]> = [
   ["ES", "España", "Spain"],
   ["US", "Estados Unidos", "United States"],
+  ["CA", "Canadá", "Canada"],
   ["PT", "Portugal", "Portugal"],
   ["IT", "Italia", "Italy"],
   ["FR", "Francia", "France"],

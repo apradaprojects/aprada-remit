@@ -27,7 +27,7 @@ export default async function LedgerPage() {
   ]);
   const rows = (check ?? []) as Array<{ currency: CurrencyCode; treasury_balance: string; ledger_balance: string; difference: string }>;
   const balanced = rows.length > 0 && rows.every((r) => Number(r.difference) === 0);
-  const pnl = (["EUR", "USD"] as const).map((c) => {
+  const pnl = (["EUR", "USD", "CAD"] as const).map((c) => {
     const of = (type: string) => (balances ?? []).filter((b) => b.currency === c && b.type === type).reduce((a, b) => a + Number(b.balance), 0);
     return { c, income: of("income"), expense: of("expense") };
   });

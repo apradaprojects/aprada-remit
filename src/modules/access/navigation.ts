@@ -17,7 +17,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin/beneficiarios", label: "Beneficiarios", icon: "Contact", permission: "beneficiaries.read", phase: 2, group: "operaciones" },
   { href: "/admin/incidencias", label: "Incidencias", icon: "TriangleAlert", permission: "incidents.read", phase: 4, group: "operaciones" },
   { href: "/admin/fx", label: "FX Control", icon: "Activity", permission: "fx.read", phase: 5, group: "finanzas" },
-  { href: "/admin/tasas", label: "Tasas APRADA", icon: "Percent", permission: "rates.read", phase: 2, group: "finanzas" },
+  { href: "/admin/tasas", label: "Tasas YUYO", icon: "Percent", permission: "rates.read", phase: 2, group: "finanzas" },
   { href: "/admin/tesoreria", label: "Tesorería", icon: "Landmark", permission: "treasury.read", phase: 4, group: "finanzas" },
   { href: "/admin/contabilidad", label: "Contabilidad", icon: "BookOpen", permission: "ledger.read", phase: 4, group: "finanzas" },
   { href: "/admin/informes", label: "Informe diario", icon: "FileText", permission: "reports.read", phase: 5, group: "finanzas" },

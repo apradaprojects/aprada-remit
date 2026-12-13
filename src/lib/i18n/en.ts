@@ -3,7 +3,7 @@ import type { Dictionary } from "./es";
 export const en: Dictionary = {
   meta: {
     title: "YUYO · Send money to Venezuela",
-    description: "Send euros or dollars to Venezuela simply, transparently and securely.",
+    description: "Send euros, US dollars or Canadian dollars to Venezuela simply, transparently and securely.",
   },
   demo: { banner: "Demo environment. No real money is moved." },
   nav: {
@@ -17,7 +17,7 @@ export const en: Dictionary = {
     logout: "Sign out",
   },
   hero: {
-    eyebrow: "Europe & US → Venezuela",
+    eyebrow: "Europe, US & Canada → Venezuela",
     title: "Send money to Venezuela with a clear rate from the very start",
     subtitle:
       "See instantly how many bolívares your family receives, lock the quote for 10 minutes and follow your transfer step by step.",

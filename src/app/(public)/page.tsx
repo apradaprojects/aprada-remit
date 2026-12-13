@@ -2,9 +2,11 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Mail, Zap } from "lucide-react";
 import { Calculator } from "@/components/calculator/calculator";
 import { getDictionary } from "@/lib/i18n";
+import { detectSendCurrency } from "@/lib/region-server";
 
 export default async function HomePage() {
   const { locale, t } = await getDictionary();
+  const { currency, detected } = await detectSendCurrency();
 
   return (
     <>
@@ -26,7 +28,7 @@ export default async function HomePage() {
         </div>
 
         <div className="relative mt-8 px-4 sm:mt-10 sm:px-6">
-          <Calculator t={t.calculator} locale={locale} />
+          <Calculator t={t.calculator} locale={locale} initialCurrency={currency} detected={detected} />
         </div>
 
         <div className="mx-auto mt-8 flex max-w-5xl flex-col items-center gap-5 px-4 sm:px-6">

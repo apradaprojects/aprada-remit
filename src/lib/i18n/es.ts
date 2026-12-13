@@ -1,7 +1,7 @@
 export const es = {
   meta: {
     title: "YUYO · Envía dinero a Venezuela",
-    description: "Envía euros o dólares a Venezuela de forma sencilla, transparente y segura.",
+    description: "Envía euros, dólares o dólares canadienses a Venezuela de forma sencilla, transparente y segura.",
   },
   demo: {
     banner: "Entorno de demostración. No se mueve dinero real.",
@@ -17,7 +17,7 @@ export const es = {
     logout: "Cerrar sesión",
   },
   hero: {
-    eyebrow: "Europa y EE. UU. → Venezuela",
+    eyebrow: "Europa, EE. UU. y Canadá → Venezuela",
     title: "Envía dinero a Venezuela con la tasa clara desde el primer momento",
     subtitle:
       "Calcula al instante cuántos bolívares recibe tu familia, congela la cotización durante 10 minutos y sigue tu envío paso a paso.",

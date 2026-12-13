@@ -57,7 +57,7 @@ export async function payWithCardAction(_: ActionState, formData: FormData): Pro
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("prepare_card_payment", { p_order_id: id.data });
   if (error || !data) return { error: rpcErrorMessage(error) };
-  const p = data as { order_id: string; reference: string; amount: number; currency: "EUR" | "USD"; expires_at: string; open_session_id: string | null };
+  const p = data as { order_id: string; reference: string; amount: number; currency: "EUR" | "USD" | "CAD"; expires_at: string; open_session_id: string | null };
 
   let url: string | null = null;
   try {

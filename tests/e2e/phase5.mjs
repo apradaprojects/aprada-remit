@@ -98,7 +98,7 @@ try {
   // =================== FX CONTROL ===================
   await admin.goto(BASE + "/admin/fx");
   const rows = await admin.getByTestId("fx-sources").locator("tbody tr").count();
-  check("FX CONTROL: 11 fuentes con estado propio", rows === 11, `${rows}`);
+  check("FX CONTROL: 12 fuentes con estado propio (incluye referencia CAD)", rows === 12, `${rows}`);
   const ecbRow = admin.locator('tr[data-source="ecb_eur_usd"]');
   check("BCE: API oficial con su estado", /API oficial/.test(await ecbRow.innerText()));
 

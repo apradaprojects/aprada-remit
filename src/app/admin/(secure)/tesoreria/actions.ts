@@ -39,7 +39,7 @@ const accountSchema = z.object({
   name: text(3, 80),
   bankName: text(2, 80),
   country: z.string().trim().regex(/^[A-Za-z]{2}$/, "Código de país de 2 letras"),
-  currency: z.enum(["EUR", "USD", "VES"]),
+  currency: z.enum(["EUR", "USD", "CAD", "VES"]),
   purpose: z.enum(["collection", "payout", "liquidity", "operating"]),
   holderName: z.string().trim().max(120).optional().default(""),
   accountMasked: z.string().trim().max(40).optional().default(""),
@@ -78,7 +78,7 @@ export async function createWalletAction(_: ActionState, formData: FormData): Pr
 
 const cardAccountSchema = z.object({
   name: text(3, 80),
-  currency: z.enum(["EUR", "USD"]),
+  currency: z.enum(["EUR", "USD", "CAD"]),
   openingBalance: money,
 });
 

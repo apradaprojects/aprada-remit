@@ -8,7 +8,7 @@ import { rpcErrorMessage } from "@/modules/security/rpc-error";
 import type { ActionState } from "@/components/form/action-state";
 
 const quoteSchema = z.object({
-  currency: z.enum(["EUR", "USD"]),
+  currency: z.enum(["EUR", "USD", "CAD"]),
   payoutCurrency: z.enum(["VES", "USDT"]).default("VES"),
   amount: z
     .string()

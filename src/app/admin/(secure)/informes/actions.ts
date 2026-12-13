@@ -59,7 +59,7 @@ export async function recipientsAction(_: ActionState, formData: FormData): Prom
 }
 
 const proposalSchema = z.object({
-  currency: z.enum(["EUR", "USD"]),
+  currency: z.enum(["EUR", "USD", "CAD"]),
   source: z.string().regex(/^[a-z0-9_]{2,40}$/),
   margin: z.string().trim().transform((v) => v.replace(",", ".")).pipe(z.string().regex(/^\d{1,2}(\.\d{1,2})?$/, "Margen no válido")),
 });

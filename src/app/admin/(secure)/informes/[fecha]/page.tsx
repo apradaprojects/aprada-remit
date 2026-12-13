@@ -58,7 +58,7 @@ export default async function ReportPage({ params }: { params: Promise<{ fecha: 
       </Card>
 
       <div className="mb-6 grid gap-6 md:grid-cols-2" data-testid="report-proposals">
-        {(["EUR", "USD"] as const).map((c) => {
+        {(["EUR", "USD", "CAD"] as const).map((c) => {
           const p = s.proposals[c];
           return (
             <Card key={c}>

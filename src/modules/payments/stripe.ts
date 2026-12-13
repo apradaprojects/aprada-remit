@@ -59,7 +59,7 @@ export interface CheckoutInput {
   orderId: string;
   reference: string;
   amount: string;
-  currency: "EUR" | "USD";
+  currency: "EUR" | "USD" | "CAD";
   expiresAt: Date;
   userId: string;
   email: string | null;
