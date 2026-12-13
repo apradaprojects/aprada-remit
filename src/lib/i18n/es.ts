@@ -18,16 +18,16 @@ export const es = {
   },
   hero: {
     eyebrow: "Europa, EE. UU. y Canadá → Venezuela",
-    title: "Envía dinero a Venezuela con la tasa clara desde el primer momento",
+    title: "Envía dinero a Venezuela rápido y seguro",
     subtitle:
-      "Calcula al instante cuántos bolívares recibe tu familia, congela la cotización durante 10 minutos y sigue tu envío paso a paso.",
+      "Tasa clara desde el primer momento: calcula al instante cuántos bolívares recibe tu familia, congela la cotización durante 10 minutos y sigue tu envío paso a paso.",
     trust1: "Tasa y comisión visibles antes de pagar",
     trust2: "Cotización garantizada 10 minutos",
     trust3: "Seguimiento en tiempo real",
     headlineA: "Envía dinero",
-    headlineB: " a Venezuela con la tasa ",
-    headlineC: "clara",
-    headlineD: " desde el primer momento",
+    headlineB: " a Venezuela ",
+    headlineC: "rápido y seguro",
+    headlineD: "",
     express: "¿Un envío puntual? Envía sin crear una cuenta completa",
   },
   calculator: {

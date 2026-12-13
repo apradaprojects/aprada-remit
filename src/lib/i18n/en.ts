@@ -18,16 +18,16 @@ export const en: Dictionary = {
   },
   hero: {
     eyebrow: "Europe, US & Canada → Venezuela",
-    title: "Send money to Venezuela with a clear rate from the very start",
+    title: "Send money to Venezuela fast and securely",
     subtitle:
-      "See instantly how many bolívares your family receives, lock the quote for 10 minutes and follow your transfer step by step.",
+      "A clear rate from the very start: see instantly how many bolívares your family receives, lock the quote for 10 minutes and follow your transfer step by step.",
     trust1: "Rate and fee shown before you pay",
     trust2: "Quote guaranteed for 10 minutes",
     trust3: "Real-time tracking",
     headlineA: "Send money",
-    headlineB: " to Venezuela with a ",
-    headlineC: "clear",
-    headlineD: " rate from the very start",
+    headlineB: " to Venezuela ",
+    headlineC: "fast and securely",
+    headlineD: "",
     express: "One-off transfer? Send without creating a full account",
   },
   calculator: {
