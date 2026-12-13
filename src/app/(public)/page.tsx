@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Mail, Zap } from "lucide-react";
+import { FlowBackground } from "@/components/brand/flow-background";
 import { Calculator } from "@/components/calculator/calculator";
 import { getDictionary } from "@/lib/i18n";
 
@@ -10,7 +11,9 @@ export default async function HomePage() {
     <>
       {/* Bloque marino de lado a lado con titular en Manrope */}
       <section className="relative isolate">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-navy-900 sm:h-[33rem]" />
+        <div className="absolute inset-x-0 top-0 -z-10 h-[30rem] overflow-hidden bg-navy-900 sm:h-[33rem]">
+          <FlowBackground />
+        </div>
         <div className="mx-auto max-w-5xl px-4 pt-8 text-center text-white sm:px-6 sm:pt-12">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/90 ring-1 ring-white/15">
             <span className="size-1.5 rounded-full bg-[var(--yuyo-green)]" aria-hidden />

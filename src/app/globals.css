@@ -169,3 +169,17 @@
 .theme-remit [data-slot="badge"] {
   border-radius: 9999px;
 }
+
+/* Fondo animado de la portada (components/brand/flow-background.tsx) */
+.flow-bg path { fill: none; stroke-linecap: round; }
+.flow-teal { stroke: var(--yuyo-teal); }
+.flow-green { stroke: var(--yuyo-green); }
+.flow-track { stroke-width: 1.5; opacity: 0.28; }
+.flow-pulse { stroke-width: 2.5; opacity: 0.55; stroke-dasharray: 14 86; animation: flow-run linear infinite; }
+.flow-head { stroke-width: 5; stroke-dasharray: 0.6 99.4; animation: flow-head linear infinite; }
+/* El tramo avanza desde el borde hacia la confluencia; la cabeza va en su extremo delantero. */
+@keyframes flow-run { from { stroke-dashoffset: 14; } to { stroke-dashoffset: -86; } }
+@keyframes flow-head { from { stroke-dashoffset: 0.6; } to { stroke-dashoffset: -99.4; } }
+@media (prefers-reduced-motion: reduce) {
+  .flow-pulse, .flow-head { display: none; }
+}
