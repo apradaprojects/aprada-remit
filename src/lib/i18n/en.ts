@@ -2,7 +2,7 @@ import type { Dictionary } from "./es";
 
 export const en: Dictionary = {
   meta: {
-    title: "APRADA REMIT · Send money to Venezuela",
+    title: "YUYO · Send money to Venezuela",
     description: "Send euros or dollars to Venezuela simply, transparently and securely.",
   },
   demo: { banner: "Demo environment. No real money is moved." },
@@ -93,7 +93,7 @@ export const en: Dictionary = {
   contact: {
     title: "Need help?",
     body: "Our support team answers Monday to Friday. Write to us from your account or by email.",
-    email: "soporte@apradaremit.com",
+    email: "soporte@yuyo.example",
     emailNote: "Sample address, pending configuration.",
   },
   auth: {
@@ -147,6 +147,6 @@ export const en: Dictionary = {
     legal: "Legal notice",
     privacy: "Privacy",
     terms: "Terms",
-    disclaimer: "APRADA REMIT is in a demo phase. It does not yet provide payment or money transfer services.",
+    disclaimer: "YUYO is in a demo phase. It does not yet provide payment or money transfer services.",
   },
 };

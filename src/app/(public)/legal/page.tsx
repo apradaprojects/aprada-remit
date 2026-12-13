@@ -7,7 +7,7 @@ export default function LegalPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-10 px-4 py-14 sm:px-6">
       <div className="rounded-lg border border-warning/30 bg-warning-soft p-4 text-sm text-warning">
-        Textos legales pendientes de redacción y revisión por asesoría jurídica (Fase 7). APRADA REMIT se encuentra en
+        Textos legales pendientes de redacción y revisión por asesoría jurídica (Fase 7). YUYO se encuentra en
         entorno de demostración y no presta servicios de pago.
       </div>
       {[

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# APRADA REMIT · Simulacro de restauración (hacer al menos una vez al mes)
+# YUYO · Simulacro de restauración (hacer al menos una vez al mes)
 #
 # Descifra una copia de scripts/backup.sh, restaura la BD en una base de datos
 # NUEVA y vacía (nunca la de producción), y comprueba contra el manifiesto:

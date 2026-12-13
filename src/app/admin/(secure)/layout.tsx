@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between gap-4 border-b bg-white px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="text-sm font-medium text-navy-950 lg:hidden">APRADA REMIT</span>
+            <span className="text-sm font-medium text-navy-950 lg:hidden">YUYO</span>
             {access.roles.map((r) => (
               <Badge key={r} variant="secondary" className="hidden sm:inline-flex">{ROLE_LABELS[r] ?? r}</Badge>
             ))}

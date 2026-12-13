@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# APRADA REMIT · Copia de seguridad externa cifrada (complementa la de Supabase)
+# YUYO · Copia de seguridad externa cifrada (complementa la de Supabase)
 #
 # Qué guarda:
 #   1. Volcado lógico completo de la base de datos (pg_dump, formato custom).

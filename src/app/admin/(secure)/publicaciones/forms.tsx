@@ -20,7 +20,7 @@ export function CreatePublicationForm({ indicators, hasCommercial }: { indicator
       {state.error && <Alert variant="destructive"><AlertDescription>{state.error}</AlertDescription></Alert>}
       {state.ok && <Alert variant="success"><AlertDescription>{state.ok}</AlertDescription></Alert>}
       <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
-        <TextField id="pub-title" name="title" label="Título" defaultValue={v.title ?? "Tasas de hoy · APRADA REMIT"} />
+        <TextField id="pub-title" name="title" label="Título" defaultValue={v.title ?? "Tasas de hoy · YUYO"} />
         <div className="space-y-2">
           <Label htmlFor="pub-hours">Vigencia</Label>
           <NativeSelect id="pub-hours" name="hours" defaultValue={v.hours ?? "12"}>

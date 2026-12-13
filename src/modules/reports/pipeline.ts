@@ -39,10 +39,10 @@ export function reportEmail(summary: DailyReportSummary) {
   const demo = summary.environment !== "production" ? " [DEMO]" : "";
   const text = [`Informe diario de divisas ${date}${demo}`, "", ...lines, "", "Alertas:", ...alerts.map((a) => `- ${a}`), "",
     "Las tasas propuestas no se activan automáticamente. Detalle completo en el PDF adjunto y en el Back Office."].join("\n");
-  const html = `<div style="font-family:Arial,sans-serif;color:#17203a"><h2 style="margin:0 0 8px">Informe diario de divisas ${esc(date)}${esc(demo)}</h2>
+  const html = `<div style="font-family:Arial,sans-serif;color:#102D46"><h2 style="margin:0 0 8px">Informe diario de divisas ${esc(date)}${esc(demo)}</h2>
 <ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul><p><strong>Alertas</strong></p><ul>${alerts.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
 <p style="color:#6b7280;font-size:12px">Las tasas propuestas no se activan automáticamente. Detalle completo en el PDF adjunto y en el Back Office. Documento interno y confidencial.</p></div>`;
-  return { subject: `APRADA REMIT · Informe de divisas ${date}${demo}`, text, html };
+  return { subject: `YUYO · Informe de divisas ${date}${demo}`, text, html };
 }
 
 /** PDF + envío a los destinatarios. Registra el resultado en la BD. */

@@ -1,4 +1,3 @@
-import "@fontsource/instrument-serif/latin-400-italic.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 

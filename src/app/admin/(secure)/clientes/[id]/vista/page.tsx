@@ -88,7 +88,7 @@ export default async function ClientViewPage({ params, searchParams }: {
       {/* Marco que imita la ventana del cliente */}
       <div className="overflow-hidden rounded-2xl border-4 border-navy-900/10 bg-navy-50/40" data-testid="client-view">
         <div className="flex items-center justify-between border-b bg-white px-5 py-3">
-          <span className="text-sm font-semibold text-navy-950">APRADA REMIT · {t.account.title}</span>
+          <span className="text-sm font-semibold text-navy-950">YUYO · {t.account.title}</span>
           <span className="text-xs text-muted-foreground">{u.email}</span>
         </div>
         <div className="space-y-6 p-5">

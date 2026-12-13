@@ -1,4 +1,4 @@
-# APRADA REMIT
+# YUYO
 
 Plataforma fintech de remesas EUR/USD → VES de **Aprada Projects LLC**.
 

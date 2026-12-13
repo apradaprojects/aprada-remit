@@ -4,7 +4,7 @@ import { LocaleSwitcher } from "./locale-switcher";
 import { getDictionary } from "@/lib/i18n";
 import { getAccess } from "@/modules/access/guards";
 
-/** Cabecera pública sobre el azul de marca: menú limpio, idioma, acceso y registro en píldora negra. */
+/** Cabecera pública sobre el azul de marca: menú limpio, idioma, acceso y registro en píldora teal. */
 export async function SiteHeader() {
   const { locale, t } = await getDictionary();
   const access = await getAccess();
@@ -12,7 +12,7 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-navy-900 text-white">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:h-[72px] sm:gap-4 sm:px-6">
-        <Link href="/" aria-label="APRADA REMIT" className="shrink-0">
+        <Link href="/" aria-label="YUYO" className="shrink-0">
           <Logo inverted />
         </Link>
         <nav className="hidden items-center gap-1 text-sm font-medium md:flex">
@@ -42,7 +42,7 @@ export async function SiteHeader() {
               </Link>
               <Link
                 href="/registro"
-                className="inline-flex h-9 items-center rounded-full bg-black px-3.5 text-sm font-semibold text-white transition-colors hover:bg-black/80 sm:h-10 sm:px-5"
+                className="inline-flex h-9 items-center rounded-full bg-primary px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-hover)] sm:h-10 sm:px-5"
               >
                 {t.nav.register}
               </Link>

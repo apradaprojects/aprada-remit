@@ -19,7 +19,7 @@ export function emailProvider(): "brevo" | "mailpit" | null {
 
 export async function sendEmail(mail: Email, fetchImpl: typeof fetch = fetch): Promise<SendResult> {
   const provider = emailProvider();
-  const from = process.env.REPORT_EMAIL_FROM ?? "informes@apradaremit.test";
+  const from = process.env.REPORT_EMAIL_FROM ?? "informes@yuyo.test";
   if (!provider) return { ok: false, configured: false, error: "Envío pendiente: no hay proveedor de correo configurado." };
   try {
     if (provider === "brevo") {
@@ -27,7 +27,7 @@ export async function sendEmail(mail: Email, fetchImpl: typeof fetch = fetch): P
         method: "POST",
         headers: { "api-key": process.env.BREVO_API_KEY!, "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify({
-          sender: { email: from, name: "APRADA REMIT" },
+          sender: { email: from, name: "YUYO" },
           to: mail.to.map((email) => ({ email })),
           subject: mail.subject,
           htmlContent: mail.html,
@@ -44,7 +44,7 @@ export async function sendEmail(mail: Email, fetchImpl: typeof fetch = fetch): P
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        From: { Email: from, Name: "APRADA REMIT" },
+        From: { Email: from, Name: "YUYO" },
         To: mail.to.map((Email) => ({ Email })),
         Subject: mail.subject,
         HTML: mail.html,

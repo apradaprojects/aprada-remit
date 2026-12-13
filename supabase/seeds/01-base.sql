@@ -1,7 +1,7 @@
 -- Catálogo base (roles, permisos, ajustes, fuentes FX, bancos VE, plan contable).
 -- Idempotente. Se aplica en DEMO y en PRODUCCIÓN (psql -f supabase/seeds/01-base.sql).
 -- =============================================================================
--- APRADA REMIT · Datos de referencia (sin datos personales ni credenciales)
+-- YUYO · Datos de referencia (sin datos personales ni credenciales)
 -- =============================================================================
 
 -- Ajustes de plataforma

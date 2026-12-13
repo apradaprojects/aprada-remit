@@ -1,10 +1,10 @@
-/* APRADA REMIT · Service Worker
+/* YUYO · Service Worker
  * Política conservadora para una app financiera:
  *  - Solo se cachean recursos estáticos versionados (/_next/static, /icons).
  *  - NUNCA se cachean páginas, API ni datos de operaciones (siempre red).
  *  - Sin conexión, las navegaciones muestran /offline.
  */
-const CACHE = "aprada-static-v1";
+const CACHE = "yuyo-static-v1";
 const OFFLINE_URL = "/offline";
 
 self.addEventListener("install", (event) => {

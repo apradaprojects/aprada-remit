@@ -10,9 +10,9 @@ import {
  */
 const A4 = { w: 595.28, h: 841.89 };
 const M = 42;
-const INK = rgb(0.09, 0.12, 0.2);
+const INK = rgb(0.063, 0.176, 0.275);
 const MUTED = rgb(0.42, 0.45, 0.52);
-const BRAND = rgb(0.06, 0.33, 0.62);
+const BRAND = rgb(0.086, 0.549, 0.514);
 const WARN = rgb(0.72, 0.38, 0.02);
 const LINE = rgb(0.86, 0.88, 0.91);
 
@@ -96,16 +96,16 @@ class Writer {
 export async function renderDailyReportPdf(s: DailyReportSummary): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(`Informe diario de divisas ${s.report_date}`);
-  doc.setAuthor("APRADA REMIT");
-  doc.setCreator("APRADA REMIT");
-  doc.setProducer("APRADA REMIT");
+  doc.setAuthor("YUYO");
+  doc.setCreator("YUYO");
+  doc.setProducer("YUYO");
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const demo = s.environment !== "production";
   const w = new Writer(doc, font, bold,
-    `APRADA REMIT · Informe interno y confidencial · ${fmtDate(s.report_date)}${demo ? " · ENTORNO DEMO: sin dinero real" : ""}`);
+    `YUYO · Informe interno y confidencial · ${fmtDate(s.report_date)}${demo ? " · ENTORNO DEMO: sin dinero real" : ""}`);
 
-  w.text("APRADA REMIT", { size: 10, bold: true, color: BRAND });
+  w.text("YUYO", { size: 10, bold: true, color: BRAND });
   w.text(`Informe diario de divisas · ${fmtDate(s.report_date)}`, { size: 18, bold: true, gap: 2 });
   w.text(`Datos hasta ${fmtDateTime(s.cutoff)} (hora de Madrid). Generado el ${fmtDateTime(s.generated_at)}.`, { color: MUTED, gap: 4 });
   if (demo) w.text("Entorno de demostración: las cifras no corresponden a operaciones reales.", { color: WARN, bold: true, gap: 2 });

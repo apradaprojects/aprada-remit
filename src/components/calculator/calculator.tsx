@@ -102,7 +102,7 @@ export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale:
             onClick={() => setMode(key)}
             className={cn(
               "h-11 rounded-full text-base font-semibold transition-colors",
-              mode === key ? "bg-black text-white shadow-lg" : "text-white/90 hover:text-white",
+              mode === key ? "bg-primary text-white shadow-lg" : "text-white/90 hover:text-white",
             )}
           >
             {label}
@@ -110,7 +110,7 @@ export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale:
         ))}
       </div>
 
-      <div className="rounded-[1.75rem] bg-[#e8ebf6]/95 p-3.5 shadow-2xl shadow-navy-950/20 ring-1 ring-white/60 backdrop-blur sm:p-4">
+      <div className="rounded-[1.75rem] bg-[#e9eff3]/95 p-3.5 shadow-2xl shadow-navy-950/20 ring-1 ring-white/60 backdrop-blur sm:p-4">
         <h2 className="px-1 pb-2.5 text-sm font-semibold text-navy-950">{t.title}</h2>
 
         <div className="flex h-12 items-center gap-2.5 rounded-2xl bg-white px-4 text-sm">
@@ -141,7 +141,7 @@ export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale:
         </div>
 
         <div className="relative z-10 -my-3 flex justify-center px-2">
-          <span className="tabular inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#eef3cc] px-3.5 py-1.5 text-xs font-medium text-[#2d3410] shadow-sm ring-1 ring-black/5">
+          <span className="tabular inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#e0f4ec] px-3.5 py-1.5 text-xs font-medium text-navy-900 shadow-sm ring-1 ring-black/5">
             <span className="truncate">
               {t.ratePill}: {ok ? `1 ${currency} = ${fmtRate(ok.rate)} ${payout}` : "—"}
             </span>
@@ -207,7 +207,7 @@ export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale:
             <Link
               href="/registro"
               aria-disabled={!ok}
-              className="mt-2 flex h-14 w-full items-center justify-center rounded-full bg-navy-900 text-base font-semibold text-white transition-colors hover:bg-navy-800"
+              className="mt-2 flex h-14 w-full items-center justify-center rounded-full bg-primary text-base font-semibold text-white transition-colors hover:bg-[var(--brand-hover)]"
             >
               {t.start}
             </Link>
@@ -218,7 +218,7 @@ export function Calculator({ t, locale }: { t: Dictionary["calculator"]; locale:
             <button
               type="button"
               onClick={() => setMode("send")}
-              className="mt-3 flex h-14 w-full items-center justify-center rounded-full bg-navy-900 text-base font-semibold text-white transition-colors hover:bg-navy-800"
+              className="mt-3 flex h-14 w-full items-center justify-center rounded-full bg-primary text-base font-semibold text-white transition-colors hover:bg-[var(--brand-hover)]"
             >
               {t.convertCta}
             </button>

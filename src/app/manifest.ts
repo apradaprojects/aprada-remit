@@ -2,15 +2,15 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "APRADA REMIT",
-    short_name: "APRADA",
+    name: "YUYO",
+    short_name: "YUYO",
     description: "Envía dinero a Venezuela desde Europa y EE. UU.",
     start_url: "/cuenta",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#ffffff",
-    theme_color: "#0b1f3a",
+    background_color: "#F5F8FA",
+    theme_color: "#102D46",
     lang: "es",
     categories: ["finance"],
     icons: [

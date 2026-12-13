@@ -1,6 +1,6 @@
 export const es = {
   meta: {
-    title: "APRADA REMIT · Envía dinero a Venezuela",
+    title: "YUYO · Envía dinero a Venezuela",
     description: "Envía euros o dólares a Venezuela de forma sencilla, transparente y segura.",
   },
   demo: {
@@ -93,7 +93,7 @@ export const es = {
   contact: {
     title: "¿Necesitas ayuda?",
     body: "Nuestro equipo de soporte responde de lunes a viernes. Escríbenos desde tu área privada o por correo.",
-    email: "soporte@apradaremit.com",
+    email: "soporte@yuyo.example",
     emailNote: "Dirección de ejemplo pendiente de configurar.",
   },
   auth: {
@@ -148,7 +148,7 @@ export const es = {
     privacy: "Privacidad",
     terms: "Términos",
     disclaimer:
-      "APRADA REMIT se encuentra en fase de demostración. No presta todavía servicios de pago ni de envío de dinero.",
+      "YUYO se encuentra en fase de demostración. No presta todavía servicios de pago ni de envío de dinero.",
   },
 };
 

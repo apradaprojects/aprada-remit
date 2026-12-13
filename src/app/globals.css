@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* =============================================================================
-   APRADA REMIT · Sistema de diseño
-   Azul marino profundo · blanco · grises claros · verde moderado (éxito) · rojo (error)
+   YUYO · Sistema de diseño
+   Azul marino #102D46 · teal #168C83 · verde #35B88A · blanco frío #F5F8FA
    ============================================================================= */
 
 @custom-variant dark (&:is(.dark *));
@@ -10,30 +10,35 @@
 :root {
   --radius: 0.625rem;
 
-  /* Marca */
-  --navy-950: #061428;
-  --navy-900: #0b1f3a;
-  --navy-800: #13294b;
-  --navy-700: #1c3a66;
-  --navy-200: #c9d6ea;
-  --navy-100: #e6ecf5;
-  --navy-50: #f3f6fb;
+  /* Marca YUYO */
+  --yuyo-navy: #102D46;
+  --yuyo-teal: #168C83;
+  --yuyo-green: #35B88A;
+  --yuyo-white: #F5F8FA;
+
+  --navy-950: #0a1e30;
+  --navy-900: #102D46;
+  --navy-800: #193c5a;
+  --navy-700: #27516f;
+  --navy-200: #c5d3de;
+  --navy-100: #e3ebf1;
+  --navy-50: #F5F8FA;
 
   /* Semántica (shadcn/ui) */
   --background: #ffffff;
-  --foreground: #0b1324;
+  --foreground: #102D46;
   --card: #ffffff;
-  --card-foreground: #0b1324;
+  --card-foreground: #102D46;
   --popover: #ffffff;
-  --popover-foreground: #0b1324;
+  --popover-foreground: #102D46;
   --primary: var(--navy-900);
   --primary-foreground: #ffffff;
   --secondary: #f2f4f7;
-  --secondary-foreground: #0b1f3a;
+  --secondary-foreground: #102D46;
   --muted: #f4f6f9;
   --muted-foreground: #5b6779;
   --accent: #eef2f8;
-  --accent-foreground: #0b1f3a;
+  --accent-foreground: #102D46;
   --destructive: #c8372d;
   --destructive-foreground: #ffffff;
   --success: #1f8a5b;
@@ -44,22 +49,22 @@
   --destructive-soft: #fbeceb;
   --border: #e3e7ee;
   --input: #d7dde6;
-  --ring: #1c3a66;
+  --ring: #27516f;
 
-  --chart-1: #0b1f3a;
-  --chart-2: #3d6aa8;
-  --chart-3: #8aa7cf;
+  --chart-1: #102D46;
+  --chart-2: #168C83;
+  --chart-3: #35B88A;
   --chart-4: #1f8a5b;
   --chart-5: #b7791f;
 
-  --sidebar: #0b1f3a;
+  --sidebar: #102D46;
   --sidebar-foreground: #dbe4f1;
-  --sidebar-accent: #13294b;
-  --sidebar-border: #1c3a66;
+  --sidebar-accent: #193c5a;
+  --sidebar-border: #27516f;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --color-background: var(--background);
@@ -125,35 +130,25 @@
 }
 
 /* =============================================================================
-   Tema "remit" · web pública, acceso y área del cliente (el Back Office no lo usa)
-   Azul intenso de marca · tinta oscura · botones en píldora · tarjetas redondeadas
+   Tema YUYO ("remit") · web pública, acceso y área del cliente (el Back Office no lo usa)
+   Marino dominante · teal para acciones · botones en píldora · tarjetas discretas
    ============================================================================= */
 .theme-remit {
   --radius: 1rem;
-  --brand: #0b30f5;
-  --brand-hover: #0826cc;
-  --brand-deep: #0619a8;
-  --ink: #0a1230;
+  --brand: var(--yuyo-teal);
+  --brand-hover: #12766f;
 
-  --navy-950: var(--ink);
-  --navy-900: var(--brand);
-  --navy-800: var(--brand-hover);
-  --navy-700: #2b4cf7;
-  --navy-200: #c9d3ff;
-  --navy-100: #e3e9ff;
-  --navy-50: #f2f5ff;
-
-  --foreground: var(--ink);
-  --card-foreground: var(--ink);
+  --foreground: var(--yuyo-navy);
+  --card-foreground: var(--yuyo-navy);
   --primary: var(--brand);
-  --secondary: #f1f3f9;
-  --secondary-foreground: var(--ink);
-  --accent: #eef2ff;
-  --accent-foreground: var(--brand-deep);
-  --muted: #f3f5fa;
-  --muted-foreground: #5a6378;
-  --border: #e3e7f0;
-  --input: #d3d9e8;
+  --secondary: #eef3f6;
+  --secondary-foreground: var(--yuyo-navy);
+  --accent: #e6f3f2;
+  --accent-foreground: #0f665f;
+  --muted: #eef3f6;
+  --muted-foreground: #51667a;
+  --border: #dde6ec;
+  --input: #cbd8e1;
   --ring: var(--brand);
 }
 
@@ -163,8 +158,8 @@
 }
 .theme-remit [data-slot="card"] {
   border-radius: 1.5rem;
-  border-color: #e6e9f2;
-  box-shadow: 0 1px 2px rgb(10 18 48 / 0.04), 0 8px 24px -12px rgb(10 18 48 / 0.10);
+  border-color: #dde6ec;
+  box-shadow: 0 1px 2px rgb(16 45 70 / 0.04), 0 8px 24px -12px rgb(16 45 70 / 0.10);
 }
 .theme-remit [data-slot="input"],
 .theme-remit [data-slot="native-select"],
@@ -173,21 +168,4 @@
 }
 .theme-remit [data-slot="badge"] {
   border-radius: 9999px;
-}
-
-/* Titular con mezcla de cursiva con serifa y palo seco */
-.font-serif-display {
-  font-family: "Instrument Serif", ui-serif, Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
-/* Franjas de degradado bajo el bloque azul */
-.remit-stripes {
-  background:
-    linear-gradient(90deg, transparent 0%, rgb(11 48 245 / 0.55) 35%, rgb(11 48 245 / 0.15) 75%, transparent 100%) 0 0 / 100% 28px no-repeat,
-    linear-gradient(90deg, rgb(11 48 245 / 0.9) 0%, rgb(11 48 245 / 0.35) 40%, transparent 70%) 0 28px / 100% 28px no-repeat,
-    linear-gradient(90deg, transparent 10%, rgb(11 48 245 / 0.25) 55%, rgb(11 48 245 / 0.6) 85%, transparent 100%) 0 56px / 100% 24px no-repeat,
-    linear-gradient(90deg, rgb(11 48 245 / 0.45) 0%, transparent 35%) 0 80px / 100% 22px no-repeat;
 }

@@ -37,7 +37,7 @@ export function stripeConfig(): StripeConfig {
   }
   cached = {
     ok: true,
-    stripe: new Stripe(key, { maxNetworkRetries: 2, timeout: 15_000, appInfo: { name: "APRADA REMIT (demo)" }, ...host }),
+    stripe: new Stripe(key, { maxNetworkRetries: 2, timeout: 15_000, appInfo: { name: "YUYO (demo)" }, ...host }),
     webhookSecret: webhook && /^whsec_[A-Za-z0-9]{16,}$/.test(webhook) ? webhook : null,
   };
   return cached;
@@ -87,7 +87,7 @@ export async function createCheckoutSession(stripe: Stripe, i: CheckoutInput) {
         },
       ],
       metadata,
-      payment_intent_data: { metadata, description: `APRADA REMIT ${i.reference}` },
+      payment_intent_data: { metadata, description: `YUYO ${i.reference}` },
       success_url: `${i.siteUrl}/cuenta/operaciones/${i.orderId}?pago=ok`,
       cancel_url: `${i.siteUrl}/cuenta/operaciones/${i.orderId}?pago=cancelado`,
     },

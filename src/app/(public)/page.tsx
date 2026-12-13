@@ -8,19 +8,18 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Bloque azul de lado a lado con titular mixto (cursiva con serifa + palo seco) */}
+      {/* Bloque marino de lado a lado con titular en Manrope */}
       <section className="relative isolate">
         <div className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-navy-900 sm:h-[33rem]" />
-        <div aria-hidden className="remit-stripes absolute inset-x-0 top-[30rem] -z-10 h-[6.5rem] sm:top-[33rem]" />
         <div className="mx-auto max-w-5xl px-4 pt-8 text-center text-white sm:px-6 sm:pt-12">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/90 ring-1 ring-white/15">
-            <span className="size-1.5 rounded-full bg-[#b9f27c]" aria-hidden />
+            <span className="size-1.5 rounded-full bg-[var(--yuyo-green)]" aria-hidden />
             {t.hero.eyebrow}
           </p>
           <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]">
-            <span className="font-serif-display text-[1.12em]">{t.hero.headlineA}</span>
+            {t.hero.headlineA}
             {t.hero.headlineB}
-            <span className="font-serif-display text-[1.12em]">{t.hero.headlineC}</span>
+            <span className="text-[var(--yuyo-green)]">{t.hero.headlineC}</span>
             {t.hero.headlineD}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">{t.hero.subtitle}</p>
@@ -58,7 +57,7 @@ export default async function HomePage() {
         <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {t.how.steps.map((step, i) => (
             <li key={step.title} className="rounded-3xl bg-navy-50 p-6">
-              <span className="tabular flex size-10 items-center justify-center rounded-full bg-navy-900 text-base font-semibold text-white">
+              <span className="tabular flex size-10 items-center justify-center rounded-full bg-primary text-base font-semibold text-white">
                 {i + 1}
               </span>
               <h3 className="mt-5 text-lg font-semibold text-navy-950">{step.title}</h3>
@@ -68,7 +67,7 @@ export default async function HomePage() {
         </ol>
       </section>
 
-      <section id="faq" className="scroll-mt-24 bg-[#f6f7fb]">
+      <section id="faq" className="scroll-mt-24 bg-[var(--yuyo-white)]">
         <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
           <h2 className="text-3xl font-semibold tracking-tight text-navy-950 sm:text-4xl">{t.faq.title}</h2>
           <div className="mt-8 space-y-3">

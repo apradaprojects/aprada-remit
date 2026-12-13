@@ -77,7 +77,7 @@ try {
   await page.getByText("Calcula tu envío").waitFor();
 
   const manifest = await page.request.get(BASE + "/manifest.webmanifest");
-  check("Manifest PWA disponible", manifest.ok() && (await manifest.json()).name === "APRADA REMIT");
+  check("Manifest PWA disponible", manifest.ok() && (await manifest.json()).name === "YUYO");
   const sw = await page.request.get(BASE + "/sw.js");
   check("Service worker disponible", sw.ok());
 
