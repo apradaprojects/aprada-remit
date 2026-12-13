@@ -31,7 +31,7 @@ export function CreatePublicationForm({ indicators, hasCommercial }: { indicator
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Contenido</legend>
         <label className={`flex items-center gap-2 text-sm ${hasCommercial ? "" : "text-muted-foreground"}`}>
-          <Checkbox name="commercial" defaultChecked={hasCommercial} disabled={!hasCommercial} />Tasas APRADA activas{hasCommercial ? "" : " (no hay tasas activas)"}
+          <Checkbox name="commercial" defaultChecked={hasCommercial} disabled={!hasCommercial} />Tasas YUYO activas{hasCommercial ? "" : " (no hay tasas activas)"}
         </label>
         <div className="grid gap-1 sm:grid-cols-2">
           {indicators.map((i) => (

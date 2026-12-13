@@ -9,7 +9,7 @@ import { requireStaff } from "@/modules/access/guards";
 import { can } from "@/modules/access/permissions";
 import { FeeForm, RateDecision, RateForm, type FeeOption } from "./forms";
 
-export const metadata = { title: "Tasas APRADA" };
+export const metadata = { title: "Tasas YUYO" };
 
 const PAIRS = [["EUR", "VES"], ["USD", "VES"], ["EUR", "USDT"], ["USD", "USDT"]] as const;
 
