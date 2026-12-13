@@ -143,6 +143,7 @@ export const en: Dictionary = {
     noBeneficiaries: "You haven't saved any recipients yet.",
   },
   footer: {
+    cadSource: "CAD market reference:",
     rights: "Aprada Projects LLC. All rights reserved.",
     legal: "Legal notice",
     privacy: "Privacy",

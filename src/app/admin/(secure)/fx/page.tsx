@@ -33,9 +33,10 @@ export default async function FxControlPage() {
         <ShieldCheck />
         <AlertTitle>Solo se consultan automáticamente las fuentes con API oficial verificada</AlertTitle>
         <AlertDescription>
-          Hoy: BCE (EUR/USD). BCV, Binance, OKX, BingX y MEXC no ofrecen API pública documentada; Bybit y Bitget exigen
-          una clave de anunciante; Yadio no publica términos de uso; DolarParalelo no tiene API. Esas fuentes se cargan a mano
-          con autor y hora. Si una fuente falla, nunca se usa el valor de otra.
+          Hoy: BCE (EUR/USD) y Yadio (CAD). BCV, Binance, OKX, BingX y MEXC no ofrecen API pública documentada; Bybit y Bitget exigen
+          una clave de anunciante; DolarParalelo no tiene API. Esas fuentes se cargan a mano
+          con autor y hora. Si una fuente falla, nunca se usa el valor de otra. Datos CAD:{" "}
+          <a href="https://yadio.io" target="_blank" rel="noreferrer" className="underline">yadio.io</a>.
         </AlertDescription>
       </Alert>
       {error && <Alert variant="destructive" className="mb-6"><AlertDescription>No se pudo cargar FX CONTROL.</AlertDescription></Alert>}

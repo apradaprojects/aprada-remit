@@ -143,6 +143,7 @@ export const es = {
     noBeneficiaries: "Aún no has guardado beneficiarios.",
   },
   footer: {
+    cadSource: "Referencia de mercado para CAD:",
     rights: "Aprada Projects LLC. Todos los derechos reservados.",
     legal: "Aviso legal",
     privacy: "Privacidad",

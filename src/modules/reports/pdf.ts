@@ -147,6 +147,9 @@ export async function renderDailyReportPdf(s: DailyReportSummary): Promise<Uint8
     ]),
     { highlight: (i) => s.sources[i].freshness !== "fresh" },
   );
+  if (s.sources.some((r) => r.code === "yadio_cad")) {
+    w.text("Datos de Yadio CAD: yadio.io (https://yadio.io).", { size: 8, color: MUTED });
+  }
   if (s.usd_gap) {
     w.text(`Brecha entre referencias en dólares: ${fmtPct(s.usd_gap.gap_percent)} (${s.usd_gap.min_source} ${fmtRate(s.usd_gap.min_value)} frente a ${s.usd_gap.max_source} ${fmtRate(s.usd_gap.max_value)}).`, { color: MUTED });
   }

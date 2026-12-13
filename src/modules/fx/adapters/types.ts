@@ -7,7 +7,7 @@ export type FxFetchMethod = "official_api" | "documented_api" | "manual" | "lice
 export interface FxObservation {
   sourceCode: string;
   value: string; // decimal como texto para no perder precisión
-  baseCurrency: "USD" | "EUR" | "USDT";
+  baseCurrency: "USD" | "EUR" | "USDT" | "CAD";
   quoteCurrency: "VES" | "USD";
   observedAt: Date; // fecha del dato según la fuente
   validFrom?: Date;
