@@ -47,7 +47,7 @@ export default async function PublicationsPage() {
 
   return (
     <>
-      <PageHeader title="Publicaciones de tasas" description="Páginas públicas con información autorizada: tasas APRADA activas e indicadores con dato actual. Nunca márgenes ni datos internos." />
+      <PageHeader title="Publicaciones de tasas" description="Páginas públicas con información autorizada: tasas YUYO activas e indicadores con dato actual. Nunca márgenes ni datos internos." />
       <Alert variant="info" className="mb-6">
         <AlertDescription>
           Los valores se toman en el momento de preparar el borrador y no se pueden editar. Cada publicación necesita aprobación
@@ -83,7 +83,7 @@ export default async function PublicationsPage() {
                     )}
                   </TableCell>
                   <TableCell className="align-top text-xs">
-                    {c.commercial_rates?.map((r) => <div key={r.currency}>APRADA {r.currency}/VES: <span className="tabular">{fmtRate(r.rate)}</span></div>)}
+                    {c.commercial_rates?.map((r) => <div key={r.currency}>YUYO {r.currency}/VES: <span className="tabular">{fmtRate(r.rate)}</span></div>)}
                     {c.indicators?.map((i) => <div key={i.name} className="text-muted-foreground">{i.name}: <span className="tabular">{fmtRate(i.value)}</span></div>)}
                     {c.note && <div className="mt-1 italic text-muted-foreground">{c.note}</div>}
                   </TableCell>

@@ -33,7 +33,7 @@ export function OpenIncidentForm({ orderRef }: { orderRef?: string }) {
           {Object.entries(INCIDENT_SEVERITY).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
         </NativeSelect>
       </div>
-      <TextField id="in-order" name="orderRef" label="Operación (AR-…, opcional)" defaultValue={v.orderRef ?? orderRef ?? ""} error={e.orderRef} />
+      <TextField id="in-order" name="orderRef" label="Operación (YU-…, opcional)" defaultValue={v.orderRef ?? orderRef ?? ""} error={e.orderRef} />
       <div className="space-y-2 sm:col-span-2">
         <Label htmlFor="in-desc">Descripción</Label>
         <textarea id="in-desc" name="description" rows={3} defaultValue={v.description ?? ""} className={textarea} aria-invalid={Boolean(e.description)} />

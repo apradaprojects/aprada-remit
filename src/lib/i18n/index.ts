@@ -5,7 +5,7 @@ import { en } from "./en";
 
 export const LOCALES = ["es", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
-export const LOCALE_COOKIE = "aprada_locale";
+export const LOCALE_COOKIE = "yuyo_locale";
 
 const dictionaries: Record<Locale, Dictionary> = { es, en };
 

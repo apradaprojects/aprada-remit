@@ -121,13 +121,13 @@ export function RateForm({ fees, sources, canCreate }: { fees: FeeOption[]; sour
       </div>
       {mode === "margin" ? (
         <div className="space-y-2">
-          <Label htmlFor="rate-margin">Margen APRADA (%)</Label>
+          <Label htmlFor="rate-margin">Margen YUYO (%)</Label>
           <Input id="rate-margin" name="margin" inputMode="decimal" value={margin} onChange={(ev) => setMargin(ev.target.value)} aria-invalid={Boolean(e.margin)} />
           <FieldError id="rate-margin" message={e.margin} />
         </div>
       ) : (
         <div className="space-y-2">
-          <Label htmlFor="rate-rate">Tasa APRADA ({payout} por {currency})</Label>
+          <Label htmlFor="rate-rate">Tasa YUYO ({payout} por {currency})</Label>
           <Input id="rate-rate" name="rate" inputMode="decimal" value={rate} onChange={(ev) => setRate(ev.target.value)} aria-invalid={Boolean(e.rate)} />
           <FieldError id="rate-rate" message={e.rate} />
         </div>

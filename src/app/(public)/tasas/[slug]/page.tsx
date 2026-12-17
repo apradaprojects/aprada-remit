@@ -69,7 +69,7 @@ export default async function PublicRatesPage({ params }: { params: Promise<{ sl
           {c.commercial_rates.map((r) => (
             <Card key={`${r.currency}-${r.payout ?? "VES"}`}>
               <CardHeader>
-                <CardDescription>APRADA · 1 {r.currency} =</CardDescription>
+                <CardDescription>YUYO · 1 {r.currency} =</CardDescription>
                 <CardTitle className="tabular text-3xl" data-testid={r.payout === "USDT" ? `public-rate-${r.currency}-USDT` : `public-rate-${r.currency}`}>{fmtRate(r.rate)} <span className="text-base font-normal text-muted-foreground">{r.payout === "USDT" ? "USDT" : "Bs."}</span></CardTitle>
               </CardHeader>
               <CardContent className="text-xs text-muted-foreground">Vigente desde {fmtDateTime(r.since)}</CardContent>

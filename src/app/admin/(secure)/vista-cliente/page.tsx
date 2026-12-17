@@ -12,7 +12,7 @@ import { can } from "@/modules/access/permissions";
 export const metadata = { title: "Vista del cliente" };
 
 /**
- * Punto de entrada de atención al cliente: busca por email o por referencia de operación (AR-…)
+ * Punto de entrada de atención al cliente: busca por email o por referencia de operación (YU-…)
  * y abre la vista de solo lectura de ese cliente. También permite abrir la web pública.
  */
 export default async function ClientViewSearch({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -25,7 +25,7 @@ export default async function ClientViewSearch({ searchParams }: { searchParams:
 
   if (q.length >= 3) {
     searched = true;
-    if (/^AR-[A-Z0-9-]+$/i.test(q) && can(access, "orders.read")) {
+    if (/^(AR|YU)-[A-Z0-9-]+$/i.test(q) && can(access, "orders.read")) {
       const { data: o } = await supabase.from("remittance_orders").select("id, user_id").eq("reference", q.toUpperCase()).maybeSingle();
       if (o) redirect(`/admin/clientes/${o.user_id}/vista?op=${o.id}`);
     } else {
@@ -53,11 +53,11 @@ export default async function ClientViewSearch({ searchParams }: { searchParams:
       <Card className="max-w-2xl">
         <CardHeader>
           <CardTitle className="text-base">Buscar cliente</CardTitle>
-          <CardDescription>Por email (o parte de él) o por referencia de operación (AR-…). Cada vista queda registrada en la auditoría.</CardDescription>
+          <CardDescription>Por email (o parte de él) o por referencia de operación (YU-…). Cada vista queda registrada en la auditoría.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <form className="flex gap-2" data-testid="client-view-search">
-            <Input name="q" defaultValue={q} placeholder="cliente@email.com o AR-2026-…" aria-label="Email o referencia" autoComplete="off" />
+            <Input name="q" defaultValue={q} placeholder="cliente@email.com o YU-261217-…" aria-label="Email o referencia" autoComplete="off" />
             <Button type="submit"><Search />Buscar</Button>
           </form>
           {searched && matches.length === 0 && <p className="text-sm text-muted-foreground">Sin resultados.</p>}

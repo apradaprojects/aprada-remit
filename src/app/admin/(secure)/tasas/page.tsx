@@ -50,7 +50,7 @@ export default async function RatesPage() {
 
   return (
     <>
-      <PageHeader title="Tasas comerciales APRADA" description="Separadas de los indicadores de FX CONTROL. Nunca se activan automáticamente sin autorización." />
+      <PageHeader title="Tasas comerciales YUYO" description="Separadas de los indicadores de FX CONTROL. Nunca se activan automáticamente sin autorización." />
 
       <div className="mb-6 grid gap-4 md:grid-cols-2">
         {PAIRS.map(([cur, pay]) => {

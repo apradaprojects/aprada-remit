@@ -182,7 +182,7 @@ try {
   await page.waitForURL(/\/cuenta\/operaciones\/[0-9a-f-]{36}/);
   const orderId = page.url().split("/").pop().split("?")[0];
   const trackUrl = (await page.getByTestId("tracking-url").innerText()).trim();
-  check("Enlace de seguimiento en la operación", /\/seguimiento\/AR-\d{6}-[0-9A-F]{6}\/[A-Za-z0-9_-]{32}$/.test(trackUrl), trackUrl);
+  check("Enlace de seguimiento en la operación", /\/seguimiento\/(?:AR|YU)-\d{6}-[0-9A-F]{6}\/[A-Za-z0-9_-]{32}$/.test(trackUrl), trackUrl);
   await page.screenshot({ path: `${SHOTS}/54-expres-operacion.png`, fullPage: true });
 
   const anon = await browser.newContext({ locale: "es-ES" });

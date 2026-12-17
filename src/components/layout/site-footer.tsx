@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { getDictionary } from "@/lib/i18n";
+import { companyDisplayName } from "@/config/company";
 
 export async function SiteFooter() {
   const { t } = await getDictionary();
@@ -19,11 +20,12 @@ export async function SiteFooter() {
           <Link href="/legal#aviso" className="hover:text-foreground">{t.footer.legal}</Link>
           <Link href="/legal#privacidad" className="hover:text-foreground">{t.footer.privacy}</Link>
           <Link href="/legal#terminos" className="hover:text-foreground">{t.footer.terms}</Link>
+          <Link href="/legal#cookies" className="hover:text-foreground">Cookies</Link>
         </nav>
       </div>
       <div className="border-t">
         <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-muted-foreground sm:px-6">
-          © {new Date().getFullYear()} {t.footer.rights}
+          © {new Date().getFullYear()} {companyDisplayName()}. {t.footer.rights}
         </p>
       </div>
     </footer>
