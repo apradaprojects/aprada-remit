@@ -28,7 +28,7 @@ export default async function FxControlPage() {
 
   return (
     <>
-      <PageHeader title="FX CONTROL" description="Referencias cambiarias externas, cada una con su dato y su antigüedad. Separadas de las tasas comerciales APRADA." />
+      <PageHeader title="FX CONTROL" description="Referencias cambiarias externas, cada una con su dato y su antigüedad. Separadas de las tasas comerciales YUYO." />
       <Alert variant="info" className="mb-6">
         <ShieldCheck />
         <AlertTitle>Solo se consultan automáticamente las fuentes con API oficial verificada</AlertTitle>

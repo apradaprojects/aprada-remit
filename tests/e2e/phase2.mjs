@@ -77,7 +77,7 @@ try {
   check("Superadmin con MFA (AAL2)", true);
 
   await admin.goto(BASE + "/admin/tasas");
-  await admin.getByRole("heading", { name: "Tasas comerciales APRADA" }).waitFor();
+  await admin.getByRole("heading", { name: "Tasas comerciales YUYO" }).waitFor();
   const hadActiveEur = (await sys.from("commercial_rates").select("id").eq("source_currency", "EUR").eq("payout_currency", "VES").eq("status", "active")).data?.length > 0;
 
   // Comisión EUR

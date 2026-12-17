@@ -144,7 +144,7 @@ export const es = {
   },
   footer: {
     cadSource: "Referencia de mercado para CAD:",
-    rights: "Aprada Projects LLC. Todos los derechos reservados.",
+    rights: "Todos los derechos reservados.",
     legal: "Aviso legal",
     privacy: "Privacidad",
     terms: "Términos",

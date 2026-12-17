@@ -65,7 +65,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         })}
       </div>
       <form className="mb-4 flex flex-wrap gap-2">
-        <Input name="q" defaultValue={q} placeholder="Referencia (AR-…)" className="w-56" />
+        <Input name="q" defaultValue={q} placeholder="Referencia (YU-…)" className="w-56" />
         <NativeSelect name="estado" defaultValue={estado} className="w-64">
           <option value="">Todos los estados</option>
           {ORDER_STATUSES.map((s) => <option key={s} value={s}>{ORDER_STATUS_LABELS[s].es}</option>)}

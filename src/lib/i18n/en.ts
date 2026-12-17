@@ -144,7 +144,7 @@ export const en: Dictionary = {
   },
   footer: {
     cadSource: "CAD market reference:",
-    rights: "Aprada Projects LLC. All rights reserved.",
+    rights: "All rights reserved.",
     legal: "Legal notice",
     privacy: "Privacy",
     terms: "Terms",

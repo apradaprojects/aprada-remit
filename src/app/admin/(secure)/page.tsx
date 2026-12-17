@@ -1,5 +1,5 @@
 import {
-  AlertTriangle, ArrowDownToLine, CheckCircle2, Clock, Coins, ExternalLink, Eye, Hourglass, Landmark, Lock, Percent, Wallet,
+  AlertTriangle, ArrowDownToLine, Database, CheckCircle2, Clock, Coins, ExternalLink, Eye, Hourglass, Landmark, Lock, Percent, Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ActivityChart } from "@/components/admin/activity-chart";
@@ -12,6 +12,7 @@ import { requireStaff } from "@/modules/access/guards";
 import { getDashboardMetrics, type Bucket } from "@/modules/dashboard/metrics";
 import { IncomeChart } from "@/components/admin/income-chart";
 import Link from "next/link";
+import { isDemo } from "@/lib/env";
 
 export const metadata = { title: "Dashboard" };
 
@@ -33,6 +34,9 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
             <Button asChild variant="outline"><a href="/" target="_blank" rel="noopener noreferrer"><ExternalLink />Web pública</a></Button>
             {access.permissions.includes("clients.read") && (
               <Button asChild variant="secondary"><Link href="/admin/vista-cliente"><Eye />Ver como cliente</Link></Button>
+            )}
+            {isDemo && access.roles.includes("super_admin") && (
+              <Button asChild variant="outline"><Link href="/admin/demo"><Database />Datos de demo</Link></Button>
             )}
           </div>
         }

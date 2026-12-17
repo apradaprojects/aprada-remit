@@ -37,7 +37,7 @@ export function MfaClient() {
       for (const f of data.all.filter((f) => f.status === "unverified")) {
         await supabase.auth.mfa.unenroll({ factorId: f.id });
       }
-      const enrolled = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `APRADA ${Date.now()}` });
+      const enrolled = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `YUYO ${Date.now()}` });
       if (enrolled.error) return setError("No se pudo iniciar el registro del autenticador.");
       setMode({ kind: "enroll", factorId: enrolled.data.id, qr: enrolled.data.totp.qr_code, secret: enrolled.data.totp.secret });
     })();

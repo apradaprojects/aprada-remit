@@ -32,7 +32,7 @@ type Tracked = {
 };
 
 const load = cache(async (ref: string, token: string): Promise<Tracked | null> => {
-  if (!/^AR-\d{6}-[0-9A-F]{6}$/.test(ref) || !/^[A-Za-z0-9_-]{32}$/.test(token)) return null;
+  if (!/^(AR|YU)-\d{6}-[0-9A-F]{6}$/.test(ref) || !/^[A-Za-z0-9_-]{32}$/.test(token)) return null;
   const ip = ipFrom(await headers());
   if (!(await rateLimit("tracking", ip, ...LIMITS.tracking)).allowed) return null;
   const db = createSystemClient();

@@ -62,7 +62,7 @@ export function MovementForm({ accounts, canAdjust, canOverride }: { accounts: A
       <TextField id="mv-date" name="occurredAt" label="Fecha (Madrid, opcional)" type="datetime-local" defaultValue={v.occurredAt ?? ""} error={e.occurredAt} />
       <TextField id="mv-desc" name="description" label="Concepto" defaultValue={v.description ?? ""} error={e.description} className="sm:col-span-2" />
       <TextField id="mv-ref" name="externalReference" label="Referencia bancaria (opcional)" defaultValue={v.externalReference ?? ""} />
-      <TextField id="mv-order" name="orderRef" label="Imputar a operación (AR-…, opcional)" defaultValue={v.orderRef ?? ""} error={e.orderRef} />
+      <TextField id="mv-order" name="orderRef" label="Imputar a operación (YU-…, opcional)" defaultValue={v.orderRef ?? ""} error={e.orderRef} />
       {canOverride && (
         <TextField id="mv-override" name="overrideNote" label="Autorización de saldo negativo (motivo, solo si es imprescindible)" defaultValue={v.overrideNote ?? ""} className="sm:col-span-2" />
       )}

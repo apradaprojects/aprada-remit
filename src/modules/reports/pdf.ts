@@ -156,7 +156,7 @@ export async function renderDailyReportPdf(s: DailyReportSummary): Promise<Uint8
   w.text("Cada fuente se muestra con su propio dato y antigüedad. Un dato antiguo o ausente nunca se sustituye por el de otra fuente.", { size: 8, color: MUTED });
 
   // Tasas activas
-  w.heading("Tasas comerciales APRADA activas");
+  w.heading("Tasas comerciales YUYO activas");
   if (s.commercial_rates.length === 0) w.text("No hay tasas activas.");
   else
     w.table(

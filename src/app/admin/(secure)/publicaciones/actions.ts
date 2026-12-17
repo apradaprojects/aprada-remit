@@ -9,7 +9,7 @@ import { formValues, type ActionState } from "@/components/form/action-state";
 
 /**
  * Public Rate Sharing. El contenido lo construye la BD con los datos vigentes (no se
- * teclean valores): solo indicadores con dato fresco y tasas APRADA activas. Nada de
+ * teclean valores): solo indicadores con dato fresco y tasas YUYO activas. Nada de
  * márgenes, costes ni datos de clientes. Requiere aprobación y activación.
  */
 const createSchema = z.object({
