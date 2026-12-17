@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createSystemClient } from "@/lib/supabase/admin";
 import { serverEnv } from "@/lib/server-env";
+import { runRequestedDemoHistory } from "@/modules/demo/cron";
 import { runDueFxSources } from "@/modules/fx/runner";
 import { runRadar } from "@/modules/radar/runner";
 import { runScheduledReport } from "@/modules/reports/pipeline";
@@ -13,6 +14,9 @@ import { runScheduledReport } from "@/modules/reports/pipeline";
  * consultar las fuentes FX automáticas verificadas, actualizar Radar P2P y generar el informe diario (08:00 Madrid).
  * Protegido con CRON_SECRET (cabecera Authorization: Bearer …).
  */
+// El historial de demostración (solo demo, bajo petición) puede necesitar varios minutos
+export const maxDuration = 300;
+
 function authorized(request: NextRequest): boolean {
   const secret = serverEnv().CRON_SECRET;
   if (!secret) return false;
@@ -39,6 +43,7 @@ export async function GET(request: NextRequest) {
   const fx = await runDueFxSources(db).catch((e: Error) => [{ code: "*", ok: false, error: e.message }]);
   const radar = await runRadar(db).catch((e: Error) => [{ market: "*", ok: false, error: e.message }]);
   const report = await runScheduledReport(db).catch((e: Error) => ({ error: e.message }));
+  const demoHistory = await runRequestedDemoHistory(db).catch((e: Error) => ({ error: e.message }));
   return NextResponse.json({
     ok: true,
     activatedRates: rates.data,
@@ -48,6 +53,7 @@ export async function GET(request: NextRequest) {
     fx,
     radar,
     report,
+    demoHistory,
     at: new Date().toISOString(),
   });
 }
