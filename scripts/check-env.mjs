@@ -37,6 +37,14 @@ if (prod) {
     if (!/^whsec_/.test(env.STRIPE_WEBHOOK_SECRET ?? "")) problems.push("STRIPE_WEBHOOK_SECRET: falta o no empieza por whsec_");
     if (env.STRIPE_API_BASE) problems.push("STRIPE_API_BASE: solo para pruebas locales; quítala");
   } else warnings.push("Sin STRIPE_SECRET_KEY/STRIPE_WEBHOOK_SECRET: el pago con tarjeta no se ofrece (solo transferencia)");
+  const wa = ["WHATSAPP_ACCESS_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN"];
+  const waSet = wa.filter((k) => env[k]);
+  if (waSet.length > 0 && waSet.length < wa.length) problems.push(`WhatsApp: faltan ${wa.filter((k) => !env[k]).join(", ")} (o se ponen las 4 o ninguna)`);
+  else if (waSet.length === wa.length) {
+    if (!/^\d{5,20}$/.test(env.WHATSAPP_PHONE_NUMBER_ID)) problems.push("WHATSAPP_PHONE_NUMBER_ID: debe ser el id numérico del número");
+    if ((env.WHATSAPP_VERIFY_TOKEN ?? "").length < 16) problems.push("WHATSAPP_VERIFY_TOKEN: mínimo 16 caracteres");
+    if (!env.WHATSAPP_STATUS_TEMPLATE) warnings.push("Sin WHATSAPP_STATUS_TEMPLATE: los avisos fuera de la ventana de 24 h no se envían por WhatsApp");
+  } else warnings.push("Sin credenciales de WhatsApp: el canal funciona solo en modo simulador");
   if (!env.BREVO_API_KEY || !env.REPORT_EMAIL_FROM) warnings.push("Sin BREVO_API_KEY/REPORT_EMAIL_FROM: el informe diario se genera pero queda «envío pendiente»");
 }
 

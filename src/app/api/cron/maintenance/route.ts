@@ -6,12 +6,13 @@ import { runRequestedDemoHistory } from "@/modules/demo/cron";
 import { runDueFxSources } from "@/modules/fx/runner";
 import { runRadar } from "@/modules/radar/runner";
 import { runScheduledReport } from "@/modules/reports/pipeline";
+import { drainWhatsappOutbox } from "@/modules/whatsapp/server";
 
 /**
  * Tareas periódicas del sistema (cada minuto): activar tasas programadas por un
  * administrador cuya hora ha llegado caducar cotizaciones vencidas y
  * marcar como vencidas las órdenes cuyo plazo de pago ha terminado, caducar publicaciones,
- * consultar las fuentes FX automáticas verificadas, actualizar Radar P2P y generar el informe diario (08:00 Madrid).
+ * consultar las fuentes FX automáticas verificadas, enviar avisos por WhatsApp, actualizar Radar P2P y generar el informe diario (08:00 Madrid).
  * Protegido con CRON_SECRET (cabecera Authorization: Bearer …).
  */
 // El historial de demostración (solo demo, bajo petición) puede necesitar varios minutos
@@ -44,6 +45,8 @@ export async function GET(request: NextRequest) {
   const radar = await runRadar(db).catch((e: Error) => [{ market: "*", ok: false, error: e.message }]);
   const report = await runScheduledReport(db).catch((e: Error) => ({ error: e.message }));
   const demoHistory = await runRequestedDemoHistory(db).catch((e: Error) => ({ error: e.message }));
+  const whatsapp = await drainWhatsappOutbox(db).catch((e: Error) => ({ error: e.message }));
+  const whatsappCleanup = await db.rpc("run_whatsapp_cleanup");
   return NextResponse.json({
     ok: true,
     activatedRates: rates.data,
@@ -54,6 +57,8 @@ export async function GET(request: NextRequest) {
     radar,
     report,
     demoHistory,
+    whatsapp,
+    whatsappCleanup: whatsappCleanup.error ? whatsappCleanup.error.message : whatsappCleanup.data,
     at: new Date().toISOString(),
   });
 }

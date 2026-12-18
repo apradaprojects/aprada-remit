@@ -15,6 +15,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin/clientes", label: "Clientes", icon: "Users", permission: "clients.read", phase: 2, group: "operaciones" },
   { href: "/admin/vista-cliente", label: "Vista del cliente", icon: "Eye", permission: "clients.read", phase: 7, group: "operaciones" },
   { href: "/admin/beneficiarios", label: "Beneficiarios", icon: "Contact", permission: "beneficiaries.read", phase: 2, group: "operaciones" },
+  { href: "/admin/whatsapp", label: "WhatsApp", icon: "MessageCircle", permission: "clients.read", phase: 7, group: "operaciones" },
   { href: "/admin/incidencias", label: "Incidencias", icon: "TriangleAlert", permission: "incidents.read", phase: 4, group: "operaciones" },
   { href: "/admin/fx", label: "FX Control", icon: "Activity", permission: "fx.read", phase: 5, group: "finanzas" },
   { href: "/admin/radar", label: "Radar P2P", icon: "Radar", permission: "radar.read", phase: 5, group: "finanzas" },

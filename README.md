@@ -16,6 +16,7 @@ Plataforma fintech de remesas EUR/USD → VES de **Aprada Projects LLC**.
 - [Manual de operación, copias y secretos](docs/12-OPERACION.md)
 - [Lista de salida a producción y proveedores](docs/13-SALIDA-A-PRODUCCION.md)
 - [Radar P2P](docs/18-RADAR-P2P.md)
+- [YUYO por WhatsApp](docs/19-WHATSAPP.md)
 
 ## Puesta en marcha local
 

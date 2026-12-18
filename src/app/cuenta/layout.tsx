@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bell, Home, ListOrdered, LogOut, Send, User, Users, Zap } from "lucide-react";
+import { Bell, Home, ListOrdered, LogOut, MessageCircle, Send, User, Users, Zap } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { NavLink } from "@/components/layout/nav-link";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
@@ -30,6 +30,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
     { href: "/cuenta/operaciones", label: t.account.operations, icon: ListOrdered },
     { href: "/cuenta/beneficiarios", label: t.account.beneficiaries, icon: Users },
     { href: "/cuenta/notificaciones", label: t.account.notifications, icon: Bell },
+    ...(me?.is_express ? [] : [{ href: "/cuenta/whatsapp", label: "WhatsApp", icon: MessageCircle, exact: false }]),
     { href: "/cuenta/perfil", label: t.account.profile, icon: User },
   ];
 
