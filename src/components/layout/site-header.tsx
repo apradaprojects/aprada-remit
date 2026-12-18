@@ -18,6 +18,7 @@ export async function SiteHeader() {
         <nav className="hidden items-center gap-1 text-sm font-medium md:flex">
           {[
             { href: "/#como-funciona", label: t.nav.howItWorks },
+            { href: "/#whatsapp", label: "WhatsApp" },
             { href: "/#faq", label: t.nav.faq },
             { href: "/#soporte", label: t.nav.support },
           ].map((item) => (

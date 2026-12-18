@@ -69,9 +69,36 @@ export const en: Dictionary = {
       { title: "Track your transfer", body: "We notify you when the recipient has received the bolívares." },
     ],
   },
+  whatsapp: {
+    eyebrow: "New",
+    title: "Send with WhatsApp too",
+    body: "Link your number once and send from a chat: check the rate, choose who you are sending to, confirm and get the payment instructions. We notify you on WhatsApp at every step.",
+    points: [
+      "Quote and send to your saved recipients with “SEND 100 €”",
+      "Track your transfers and get instant updates",
+      "Talk to a person from our team whenever you need",
+      "Same protection as the website: verified identity and encrypted data",
+    ],
+    cta: "Create an account and turn on WhatsApp",
+    ctaLinked: "I have an account: turn on WhatsApp",
+    open: "Open WhatsApp",
+    note: "For security, recipients are always added from the website or app.",
+    chat: {
+      user1: "Send 100 €",
+      bot1: "Who are you sending to?\n1. María Pérez · Banesco",
+      user2: "1",
+      bot2: "María receives *107,055.00 Bs*\nFee: €2.50\n\n1. Confirm and pay",
+      user3: "1",
+      bot3: "✅ Transfer created. I'll let you know when María gets the money.",
+    },
+  },
   faq: {
     title: "Frequently asked questions",
     items: [
+      {
+        q: "Can I send money with WhatsApp?",
+        a: "Yes. Create your account, verify your identity and link your number in My account → WhatsApp. From the chat you can get quotes, send to your saved recipients and track your transfers.",
+      },
       {
         q: "How long does a transfer take?",
         a: "Once we confirm your payment has arrived, the transfer is usually processed the same business day.",

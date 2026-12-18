@@ -62,13 +62,13 @@ function intentOf(input: BotInput, state: BotState): string | null {
   if (state.step !== "idle" && /^\d+([.,]\d+)?$/.test(t)) return null;
   if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hi|hello|menu|inicio|0|empezar)\b/.test(t)) return "menu";
   if (/^(cancelar|salir|stop|no)$/.test(t)) return "cancel";
-  if (/^(agente|persona|humano|asesor|hablar con (una persona|alguien|un agente))$/.test(t)) return "agent";
+  if (/^(agente|agent|persona|humano|human|asesor|hablar con (una persona|alguien|un agente))$/.test(t)) return "agent";
   if (/^(ayuda|help|soporte|5)$/.test(t)) return "menu_help";
-  if (/^(tasa|tasas|cambio|precio|2)$/.test(t)) return "menu_rate";
-  if (/^(operaciones|mis operaciones|estado|envios|3)$/.test(t)) return "menu_orders";
-  if (/^(beneficiarios|mis beneficiarios|4)$/.test(t)) return "menu_beneficiaries";
-  if (/^(enviar|enviar dinero|mandar|1)$/.test(t)) return "menu_send";
-  if (/^(enviar|mandar|envio)\s+\S/.test(t) && parseAmount(t)) return "send_amount";
+  if (/^(tasa|tasas|cambio|precio|rate|rates|2)$/.test(t)) return "menu_rate";
+  if (/^(operaciones|mis operaciones|estado|envios|status|transfers|3)$/.test(t)) return "menu_orders";
+  if (/^(beneficiarios|mis beneficiarios|recipients|4)$/.test(t)) return "menu_beneficiaries";
+  if (/^(enviar|enviar dinero|mandar|send|1)$/.test(t)) return "menu_send";
+  if (/^(enviar|mandar|envio|send)\s+\S/.test(t) && parseAmount(t)) return "send_amount";
   return null;
 }
 

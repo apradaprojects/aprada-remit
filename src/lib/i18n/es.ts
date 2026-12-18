@@ -69,9 +69,36 @@ export const es = {
       { title: "Sigue tu envío", body: "Te avisamos cuando el beneficiario haya recibido los bolívares." },
     ],
   },
+  whatsapp: {
+    eyebrow: "Nuevo",
+    title: "Envía también por WhatsApp",
+    body: "Vincula tu número una vez y haz tus envíos desde un chat: consulta la tasa, elige a quién envías, confirma y recibe las instrucciones de pago. Te avisamos por WhatsApp de cada paso.",
+    points: [
+      "Cotiza y envía a tus beneficiarios guardados con «ENVIAR 100 €»",
+      "Sigue tus envíos y recibe avisos al momento",
+      "Habla con una persona del equipo cuando lo necesites",
+      "Mismas garantías que en la web: identidad verificada y datos cifrados",
+    ],
+    cta: "Crear cuenta y activar WhatsApp",
+    ctaLinked: "Ya tengo cuenta: activar WhatsApp",
+    open: "Abrir WhatsApp",
+    note: "Por seguridad, los beneficiarios se añaden siempre desde la web o la app.",
+    chat: {
+      user1: "Enviar 100 €",
+      bot1: "¿A quién le envías?\n1. María Pérez · Banesco",
+      user2: "1",
+      bot2: "María recibe *107.055,00 Bs*\nComisión: 2,50 €\n\n1. Confirmar y pagar",
+      user3: "1",
+      bot3: "✅ Operación creada. Te aviso cuando María reciba el dinero.",
+    },
+  },
   faq: {
     title: "Preguntas frecuentes",
     items: [
+      {
+        q: "¿Puedo enviar dinero por WhatsApp?",
+        a: "Sí. Crea tu cuenta, verifica tu identidad y vincula tu número en Mi cuenta → WhatsApp. Desde el chat puedes cotizar, enviar a tus beneficiarios guardados y seguir tus envíos.",
+      },
       {
         q: "¿Cuánto tarda un envío?",
         a: "Una vez confirmamos la recepción de tu pago, el envío se procesa normalmente el mismo día hábil.",
