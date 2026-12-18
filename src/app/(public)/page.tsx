@@ -1,13 +1,34 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Mail, Zap } from "lucide-react";
+import { ArrowRight, CheckCheck, CheckCircle2, Mail, MessageCircle, Zap } from "lucide-react";
 import { FlowBackground } from "@/components/brand/flow-background";
 import { Calculator } from "@/components/calculator/calculator";
 import { getDictionary } from "@/lib/i18n";
 import { detectSendCurrency } from "@/lib/region-server";
+import { cloudConfig } from "@/modules/whatsapp/cloud-api";
+
+/** *negrita* de WhatsApp en el chat de ejemplo (texto fijo del diccionario) */
+function ChatText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split("\n").map((line, i) => (
+        <span key={i} className="block">
+          {line.split(/(\*[^*]+\*)/g).map((part, j) => (/^\*[^*]+\*$/.test(part) ? <strong key={j}>{part.slice(1, -1)}</strong> : part))}
+        </span>
+      ))}
+    </>
+  );
+}
 
 export default async function HomePage() {
   const { locale, t } = await getDictionary();
   const { currency, detected } = await detectSendCurrency();
+  const waNumber = cloudConfig()?.businessNumber ?? null;
+  const w = t.whatsapp;
+  const chat = [
+    { me: true, text: w.chat.user1 }, { me: false, text: w.chat.bot1 },
+    { me: true, text: w.chat.user2 }, { me: false, text: w.chat.bot2 },
+    { me: true, text: w.chat.user3 }, { me: false, text: w.chat.bot3 },
+  ];
 
   return (
     <>
@@ -72,7 +93,62 @@ export default async function HomePage() {
         </ol>
       </section>
 
-      <section id="faq" className="scroll-mt-24 bg-[var(--yuyo-white)]">
+      <section id="whatsapp" className="scroll-mt-24 bg-[var(--yuyo-white)]" data-testid="home-whatsapp">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-[var(--yuyo-green)]/15 px-3 py-1 text-xs font-semibold text-[var(--yuyo-teal)]">
+              <MessageCircle className="size-3.5" aria-hidden />{w.eyebrow}
+            </p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-navy-950 sm:text-4xl">{w.title}</h2>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">{w.body}</p>
+            <ul className="mt-6 space-y-3">
+              {w.points.map((p) => (
+                <li key={p} className="flex items-start gap-2.5 text-sm text-navy-950">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />{p}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/registro" className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-navy-800">
+                {w.cta}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </Link>
+              <Link href="/login?next=/cuenta/whatsapp" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-navy-900 ring-1 ring-navy-100 transition-colors hover:bg-navy-50">
+                {w.ctaLinked}
+              </Link>
+              {waNumber && (
+                <a href={`https://wa.me/${waNumber}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[var(--yuyo-green)] px-5 py-3 text-sm font-semibold text-white">
+                  <MessageCircle className="size-4" aria-hidden />{w.open}
+                </a>
+              )}
+            </div>
+            <p className="mt-4 text-xs text-muted-foreground">{w.note}</p>
+          </div>
+
+          <div className="mx-auto w-full max-w-[340px]" aria-hidden>
+            <div className="overflow-hidden rounded-[2rem] border-8 border-navy-950 bg-navy-950 shadow-2xl">
+              <div className="flex items-center gap-3 bg-navy-900 px-4 py-3 text-white">
+                <div className="grid size-8 place-items-center rounded-full bg-[var(--yuyo-green)] text-xs font-bold">YU</div>
+                <div>
+                  <p className="text-sm font-semibold leading-tight">YUYO</p>
+                  <p className="text-[11px] text-white/70">WhatsApp</p>
+                </div>
+              </div>
+              <div className="space-y-2 bg-[#ece5dd] px-3 py-4">
+                {chat.map((m, i) => (
+                  <div key={i} className={m.me ? "flex justify-end" : "flex justify-start"}>
+                    <div className={`max-w-[85%] rounded-lg px-3 py-2 text-[13px] leading-snug text-[#111b21] shadow-sm ${m.me ? "rounded-tr-none bg-[#d9fdd3]" : "rounded-tl-none bg-white"}`}>
+                      <ChatText text={m.text} />
+                      {m.me && <CheckCheck className="ml-auto mt-0.5 size-3 text-[#53bdeb]" />}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" className="scroll-mt-24">
         <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
           <h2 className="text-3xl font-semibold tracking-tight text-navy-950 sm:text-4xl">{t.faq.title}</h2>
           <div className="mt-8 space-y-3">

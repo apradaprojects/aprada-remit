@@ -119,6 +119,13 @@ describe("whatsapp · asistente", () => {
     expect(r.replies[0].text).toContain("Cotización");
   });
 
+  it("entiende las órdenes básicas en inglés", async () => {
+    const { port, calls } = fakePort();
+    await chat(port, ["send 50 €", "1"]);
+    expect(calls).toContain("quote:EUR:50:VES");
+    expect((await chat(port, ["rate"])).replies[0].text).toContain("1 EUR");
+  });
+
   it("cancelar anula la cotización y no crea operación", async () => {
     const { port, calls } = fakePort();
     const r = await chat(port, ["enviar", "1", "50", "cancelar"]);
